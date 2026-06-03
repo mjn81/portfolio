@@ -1,35 +1,37 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { cookies } from 'next/headers';
-import jwt from 'jsonwebtoken';
-import { BetaAnalyticsDataClient } from '@google-analytics/data';
-
+import { verifyToken } from '@/lib/jwt';
+import type { BetaAnalyticsDataClient } from '@google-analytics/data';
 // --- GA Data Fetching Logic ---
 
 const propertyId = process.env.GA4_PROPERTY_ID;
 
-const serviceAccountKey = JSON.parse(
-	process.env.GOOGLE_SERVICE_ACCOUNT_CREDENTIALS_JSON || '{}'
-);
-
-// Configure the Analytics Data Client
-// It automatically finds credentials based on environment variables
-// (GOOGLE_APPLICATION_CREDENTIALS path or GOOGLE_SERVICE_ACCOUNT_CREDENTIALS_JSON content)
-let analyticsDataClient: BetaAnalyticsDataClient | null = null;
+let analyticsDataClient: any = null;
 let credentialsError: string | null = null;
+let initAttempted = false;
 
-try {
-	if (!propertyId) {
-		throw new Error('GA4_PROPERTY_ID environment variable is not set.');
+async function getAnalyticsClient() {
+	if (initAttempted) return analyticsDataClient;
+	initAttempted = true;
+
+	const serviceAccountKey = JSON.parse(
+		process.env.GOOGLE_SERVICE_ACCOUNT_CREDENTIALS_JSON || '{}'
+	);
+
+	try {
+		if (!propertyId) {
+			throw new Error('GA4_PROPERTY_ID environment variable is not set.');
+		}
+		const { BetaAnalyticsDataClient } = await import('@google-analytics/data');
+		analyticsDataClient = new BetaAnalyticsDataClient({
+			credentials: serviceAccountKey,
+		});
+		console.log('Google Analytics Data Client initialized successfully.');
+	} catch (error: any) {
+		credentialsError = `Failed to initialize Google Analytics client: ${error.message}. Ensure credentials (GOOGLE_APPLICATION_CREDENTIALS or GOOGLE_SERVICE_ACCOUNT_CREDENTIALS_JSON) and GA4_PROPERTY_ID are set correctly.`;
+		console.error(credentialsError);
 	}
-	// Attempt to initialize the client. This might throw if credentials are fundamentally wrong.
-	analyticsDataClient = new BetaAnalyticsDataClient({
-		credentials: serviceAccountKey,
-	});
-	console.log('Google Analytics Data Client initialized successfully.');
-} catch (error: any) {
-	credentialsError = `Failed to initialize Google Analytics client: ${error.message}. Ensure credentials (GOOGLE_APPLICATION_CREDENTIALS or GOOGLE_SERVICE_ACCOUNT_CREDENTIALS_JSON) and GA4_PROPERTY_ID are set correctly.`;
-	console.error(credentialsError);
-	// analyticsDataClient remains null
+	return analyticsDataClient;
 }
 
 // Helper to parse GA date range string
@@ -269,13 +271,15 @@ export async function GET(request: NextRequest) {
 		return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
 	}
 	try {
-		jwt.verify(token, process.env.JWT_SECRET!); // Verify token
+		await verifyToken(token); // Verify token
 	} catch (err) {
 		return NextResponse.json({ error: 'Invalid token' }, { status: 401 });
 	}
 
-	// Check if GA client failed to initialize during startup
-	if (!analyticsDataClient || credentialsError) {
+	const client = await getAnalyticsClient();
+
+	// Check if GA client failed to initialize
+	if (!client || credentialsError) {
 		console.warn('GA Client not available, returning error message.');
 		const errorMessage =
 			credentialsError || 'Google Analytics client not initialized.';

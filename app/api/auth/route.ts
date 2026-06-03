@@ -2,7 +2,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { supabase } from '@/lib/db-client';
 import bcrypt from 'bcryptjs';
-import jwt from 'jsonwebtoken';
+import { signToken } from '@/lib/jwt';
 import { cookies } from 'next/headers';
 
 export async function POST(request: NextRequest) {
@@ -28,14 +28,13 @@ export async function POST(request: NextRequest) {
 	}
 
 	// Generate JWT token
-	const token = jwt.sign(
+	const token = await signToken(
 		{
 			sub: user.id,
 			role: user.role,
 			email: user.email,
 		},
-		process.env.JWT_SECRET!,
-		{ expiresIn: '7d' }
+		'7d'
 	);
 
 	(await cookies()).set('token', token, {

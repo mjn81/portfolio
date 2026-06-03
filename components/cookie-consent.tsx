@@ -66,14 +66,14 @@ export function CookieConsent() {
         <div className="fixed bottom-0 left-0 right-0 z-[100] p-4 flex justify-center items-end animate-slideInUp">
           <Card className="w-full max-w-lg shadow-2xl bg-background/90 backdrop-blur-sm border-border">
             <CardHeader>
-              <CardTitle className="text-lg font-semibold">We Value Your Privacy</CardTitle>
+              <CardTitle className="text-lg font-semibold">Cookie Consent</CardTitle>
               <CardDescription className="text-sm text-muted-foreground">
-                We use cookies to enhance your browsing experience and analyze site traffic.
+                I use analytical cookies to measure site traffic and improve your browsing experience.
               </CardDescription>
             </CardHeader>
             <CardContent>
               <p className="text-xs text-muted-foreground">
-                By clicking &quot;Accept&quot;, you consent to our use of cookies for analytics. You can decline non-essential cookies.
+                By clicking &quot;Accept&quot;, you consent to the use of Google Analytics cookies. You can decline to disable non-essential tracking.
               </p>
             </CardContent>
             <CardFooter className="flex flex-col space-y-2 sm:space-y-0 sm:flex-row sm:justify-end sm:gap-3 pt-4">

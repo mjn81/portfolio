@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { supabase } from '@/lib/db-client';
 import { projectSchema } from '@/lib/validation/project-schema';
 import { cookies } from 'next/headers';
-import jwt from 'jsonwebtoken';
+import { verifyToken } from '@/lib/jwt';
 import { generateSlug } from '@/lib/utils';
 
 // Helper function to convert DB tags string to array
@@ -21,7 +21,7 @@ async function verifyTokenAndGetUserIdAndRole(): Promise<{ userId: string; role:
   const token = cookieStore.get('token')?.value;
   if (!token) return null;
   try {
-    const decoded = jwt.verify(token, process.env.JWT_SECRET!) as { sub: string; role: string };
+    const decoded = await verifyToken<{ sub: string; role: string }>(token);
     return { userId: decoded.sub, role: decoded.role };
   } catch (err) {
     return null;

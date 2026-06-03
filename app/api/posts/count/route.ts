@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { supabase } from '@/lib/db-client';
-import jwt from 'jsonwebtoken';
+import { verifyToken } from '@/lib/jwt';
 import { cookies } from 'next/headers';
 import { TokenDto } from '@/types/user';
 
@@ -12,7 +12,7 @@ export async function GET(request: NextRequest) {
 
     try {
         // Verify token - Ensure only authenticated users (adjust role if needed) can get count
-        jwt.verify(token, process.env.JWT_SECRET!) as TokenDto;
+        await verifyToken<TokenDto>(token);
     } catch (err) {
         return NextResponse.json({ error: 'Invalid token' }, { status: 401 });
     }

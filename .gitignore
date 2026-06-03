@@ -29,3 +29,10 @@ next-env.d.ts
 
 # google service account
 service-account.json
+
+# macOS
+.DS_Store
+.R
+
+# React DevTools
+.react-devtools

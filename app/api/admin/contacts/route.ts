@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { supabase } from '@/lib/db-client';
 import { z } from 'zod';
 import { cookies } from 'next/headers';
-import jwt from 'jsonwebtoken';
+import { verifyToken } from '@/lib/jwt';
 const getContactsQuerySchema = z.object({
   page: z.coerce.number().int().min(1).default(1),
   limit: z.coerce.number().int().min(1).max(100).default(10),
@@ -20,7 +20,7 @@ async function verifyTokenAndGetUserId(): Promise<{
 	const token = cookieStore.get('token')?.value;
 	if (!token) return null;
 	try {
-		const decoded = jwt.verify(token, process.env.JWT_SECRET!) as {
+		const decoded = await verifyToken(token) as {
 			sub: string;
 			role: string;
 		};

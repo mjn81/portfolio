@@ -11,6 +11,7 @@ const nextConfig = {
       },
     ],
   },
+  serverExternalPackages: ['@google-analytics/data', 'jsonwebtoken', 'bcryptjs'],
 }
 
 export default nextConfig

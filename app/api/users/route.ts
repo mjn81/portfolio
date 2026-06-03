@@ -2,7 +2,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { supabase } from '@/lib/db-client';
 import bcrypt from 'bcryptjs';
-import jwt from 'jsonwebtoken';
+import { verifyToken } from '@/lib/jwt';
 import { cookies } from 'next/headers';
 import { TokenDto } from '@/types/user';
 
@@ -18,7 +18,7 @@ export async function GET(request: NextRequest) {
 	}
 
 	try {
-		const decoded = jwt.verify(token, process.env.JWT_SECRET!) as TokenDto;
+		const decoded = await verifyToken<TokenDto>(token);
 		// Ensure only admins can fetch all users
 		if (decoded.role?.toLowerCase() !== 'admin') {
 			return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
@@ -103,7 +103,7 @@ export async function POST(request: NextRequest) {
 	}
 
 	try {
-		const decoded = jwt.verify(token, process.env.JWT_SECRET!) as TokenDto;
+		const decoded = await verifyToken<TokenDto>(token);
 		// Ensure only admins can create users directly via API
 		if (decoded.role?.toLowerCase() !== 'admin') {
 			return NextResponse.json({ error: 'Forbidden' }, { status: 403 });

@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { supabase } from '@/lib/db-client';
 import { postSchema } from '@/lib/validation/post-schema';
 import { cookies } from 'next/headers';
-import jwt from 'jsonwebtoken';
+import { verifyToken } from '@/lib/jwt';
 import { TokenDto } from '@/types/user';
 import { generateSlug } from '@/lib/utils';
 
@@ -46,7 +46,7 @@ export async function GET(
 			return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
 		}
 		try {
-			jwt.verify(token, process.env.JWT_SECRET!);
+			await verifyToken(token);
 		} catch (err) {
 			return NextResponse.json({ error: 'Invalid token' }, { status: 401 });
 		}
@@ -67,7 +67,7 @@ export async function PUT(
 		}
 		let decoded: TokenDto;
 		try {
-			decoded = jwt.verify(token, process.env.JWT_SECRET!) as TokenDto;
+			decoded = await verifyToken<TokenDto>(token);
 		} catch (err) {
 			return NextResponse.json({ error: 'Invalid token' }, { status: 401 });
 		}
@@ -220,7 +220,7 @@ export async function DELETE(
 	}
 	let decoded;
 	try {
-		decoded = jwt.verify(token, process.env.JWT_SECRET!) as TokenDto;
+		decoded = await verifyToken<TokenDto>(token);
 	} catch (err) {
 		return NextResponse.json({ error: 'Invalid token' }, { status: 401 });
 	}

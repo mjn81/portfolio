@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { supabase } from '@/lib/db-client';
 import { cookies } from 'next/headers';
-import jwt from 'jsonwebtoken';
+import { verifyToken } from '@/lib/jwt';
 
 export async function GET(
     request: NextRequest,
@@ -50,7 +50,7 @@ export async function GET(
     const token = (await cookies()).get('token')?.value;
     if (token) {
         try {
-            jwt.verify(token, process.env.JWT_SECRET!);
+            await verifyToken(token);
             isAuthenticated = true;
         } catch (err) {
             // Invalid token, but proceed; access check happens next

@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { supabase } from '@/lib/db-client';
 import { postSchema } from '@/lib/validation/post-schema';
 import { cookies } from 'next/headers';
-import jwt from 'jsonwebtoken';
+import { verifyToken } from '@/lib/jwt';
 import { generateSlug } from '@/lib/utils';
 
 export async function POST(request: NextRequest) {
@@ -15,7 +15,7 @@ export async function POST(request: NextRequest) {
 		// Verify the JWT token
 		let decoded: { sub: string; role: string };
 		try {
-			decoded = jwt.verify(token, process.env.JWT_SECRET!) as { sub: string; role: string };
+			decoded = await verifyToken<{ sub: string; role: string }>(token);
 		} catch (err) {
 			return NextResponse.json({ error: 'Invalid token' }, { status: 401 });
 		}
@@ -142,7 +142,7 @@ export async function GET(request: NextRequest) {
 	// Determine if the user is authenticated
 	if (token) {
 		try {
-			jwt.verify(token, process.env.JWT_SECRET!);
+			await verifyToken(token);
 			isAuthenticated = true;
 		} catch (err) {
 			return NextResponse.json({ error: 'Invalid token' }, { status: 401 });

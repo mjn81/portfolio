@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { supabase } from '@/lib/db-client';
 import { cookies } from 'next/headers';
-import jwt from 'jsonwebtoken';
+import { verifyToken } from '@/lib/jwt';
 
 export async function DELETE(
 	request: NextRequest,
@@ -19,7 +19,7 @@ export async function DELETE(
 		// Verify the JWT token
 		let decoded;
 		try {
-			decoded = jwt.verify(token, process.env.JWT_SECRET!);
+			decoded = await verifyToken(token);
 		} catch (err) {
 			return NextResponse.json({ error: 'Invalid token' }, { status: 401 });
 		}

@@ -3,7 +3,7 @@ import { supabase } from '@/lib/db-client';
 import sharp from 'sharp';
 import { randomUUID } from 'crypto';
 import { cookies } from 'next/headers';
-import jwt from 'jsonwebtoken';
+import { verifyToken } from '@/lib/jwt';
 import { FileType, MediaFile } from '@/types/file';
 
 export async function POST(request: NextRequest) {
@@ -14,7 +14,7 @@ export async function POST(request: NextRequest) {
 		}
 
 		try {
-			jwt.verify(token, process.env.JWT_SECRET!);
+			await verifyToken(token);
 		} catch (err) {
 			return NextResponse.json({ error: 'Invalid token' }, { status: 401 });
 		}

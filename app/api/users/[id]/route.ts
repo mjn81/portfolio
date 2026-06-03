@@ -3,7 +3,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { supabase } from '@/lib/db-client';
 // app/api/users/[id]/route.ts
 import bcrypt from 'bcryptjs';
-import jwt from 'jsonwebtoken';
+import { verifyToken } from '@/lib/jwt';
 import { cookies } from 'next/headers';
 import { TokenDto } from '@/types/user';
 
@@ -24,7 +24,7 @@ export async function GET(
 	}
 	// Verify the JWT token
 	try {
-		jwt.verify(token, process.env.JWT_SECRET!);
+		await verifyToken(token);
 	} catch (err) {
 		return NextResponse.json({ error: 'Invalid token' }, { status: 401 });
 	}
@@ -63,7 +63,7 @@ export async function PUT(
 
 	let decoded;
 	try {
-		decoded = jwt.verify(token, process.env.JWT_SECRET!) as TokenDto;
+		decoded = await verifyToken<TokenDto>(token);
 	} catch (err) {
 		return NextResponse.json({ error: 'Invalid token' }, { status: 401 });
 	}
@@ -145,7 +145,7 @@ export async function DELETE(
 
 	let decoded;
 	try {
-		decoded = jwt.verify(token, process.env.JWT_SECRET!) as TokenDto;
+		decoded = await verifyToken<TokenDto>(token);
 		if (decoded.role?.toLowerCase() !== 'admin') {
 			return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
 		}
