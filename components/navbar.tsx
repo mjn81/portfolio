@@ -1,283 +1,254 @@
-'use client';
+"use client"
 
-import type React from 'react';
+import type React from "react"
+import { useState, useEffect } from "react"
+import Link from "next/link"
+import { Menu, X, Moon, Sun } from "lucide-react"
+import { useTheme } from "next-themes"
+import { motion, AnimatePresence } from "framer-motion"
+import { usePathname } from "next/navigation"
 
-import { useState, useEffect } from 'react';
-import Link from 'next/link';
-import { Menu, X } from 'lucide-react';
-import { useTheme } from 'next-themes';
-import { Moon, Sun } from 'lucide-react';
-import { motion, AnimatePresence } from 'framer-motion';
-import { usePathname } from 'next/navigation';
+const Navbar = ({ notMain = false }: { notMain?: boolean }) => {
+  const [isOpen, setIsOpen] = useState(false)
+  const [scrolled, setScrolled] = useState(false)
+  const [activeSection, setActiveSection] = useState(notMain ? "blog" : "home")
+  const { theme, setTheme } = useTheme()
+  const pathname = usePathname()
 
-const Navbar = ({ notMain = true }: { notMain?: boolean }) => {
-	const [isOpen, setIsOpen] = useState(false);
-	const [scrolled, setScrolled] = useState(false);
-	const [activeSection, setActiveSection] = useState(notMain ? 'blog' : 'home');
-	const { theme, setTheme } = useTheme();
-  const pathname = usePathname();
-  
-	useEffect(() => {
-		const handleScroll = () => {
-			if (window.scrollY > 10) {
-				setScrolled(true);
-			} else {
-				setScrolled(false);
-			}
-			if (notMain && (pathname?.match(/^\/blog$/) || pathname?.match(/^\/blog\//))) {
-				setActiveSection('blog');
-			} else {
-				const sections = document.querySelectorAll('section[id]');
-				const navbarHeight = document.querySelector('nav')?.offsetHeight || 64;
-				const scrollThresholdForHome = 300;
+  useEffect(() => {
+    const handleScroll = () => {
+      if (window.scrollY > 20) {
+        setScrolled(true)
+      } else {
+        setScrolled(false)
+      }
 
-				if (window.scrollY < scrollThresholdForHome) {
-					setActiveSection('home');
-				} else {
-					const currentViewPosition = window.scrollY + navbarHeight + 1;
-					let newActiveSectionFound = '';
+      if (notMain && (pathname?.match(/^\/blog$/) || pathname?.match(/^\/blog\//))) {
+        setActiveSection("blog")
+      } else {
+        const sections = document.querySelectorAll("div[id], section[id]")
+        const navbarHeight = document.querySelector("nav")?.offsetHeight || 64
+        const scrollThresholdForHome = 300
 
-					for (const section of Array.from(sections)) {
-						const htmlSection = section as HTMLElement;
-						const sectionId = htmlSection.id;
-						if (!sectionId) continue;
+        if (window.scrollY < scrollThresholdForHome) {
+          setActiveSection("home")
+        } else {
+          const currentViewPosition = window.scrollY + navbarHeight + 10
+          let newActiveSectionFound = ""
 
-						const sectionTop = htmlSection.offsetTop;
-						const sectionHeight = htmlSection.offsetHeight;
+          for (const section of Array.from(sections)) {
+            const htmlSection = section as HTMLElement
+            const sectionId = htmlSection.id
+            if (!sectionId) continue
 
-						if (
-							currentViewPosition >= sectionTop &&
-							currentViewPosition < sectionTop + sectionHeight
-						) {
-							newActiveSectionFound = sectionId;
-							break;
-						}
-					}
+            const sectionTop = htmlSection.offsetTop
+            const sectionHeight = htmlSection.offsetHeight
 
-					if (
-						newActiveSectionFound &&
-						activeSection !== newActiveSectionFound
-					) {
-						setActiveSection(newActiveSectionFound);
-					}
-				}
-			}
-		};
+            if (
+              currentViewPosition >= sectionTop &&
+              currentViewPosition < sectionTop + sectionHeight
+            ) {
+              newActiveSectionFound = sectionId
+              break
+            }
+          }
 
-		handleScroll();
+          if (newActiveSectionFound && activeSection !== newActiveSectionFound) {
+            setActiveSection(newActiveSectionFound)
+          }
+        }
+      }
+    }
 
-		window.addEventListener('scroll', handleScroll);
-		return () => window.removeEventListener('scroll', handleScroll);
-	}, [notMain]);
+    handleScroll()
+    window.addEventListener("scroll", handleScroll)
+    return () => window.removeEventListener("scroll", handleScroll)
+  }, [notMain, pathname, activeSection])
 
-	const toggleMenu = () => {
-		setIsOpen(!isOpen);
-	};
+  const toggleMenu = () => {
+    setIsOpen(!isOpen)
+  }
 
-	// Add smooth scrolling behavior to navigation links
-	const navLinks = [
-		{ name: 'Home', href: notMain ? '/' : '#home' },
-		{ name: 'Journey', href: notMain ? '/#journey' : '#journey' },
-		{ name: 'Skills', href: notMain ? '/#skills' : '#skills' },
-		{ name: 'Projects', href: notMain ? '/#projects' : '#projects' },
-		{ name: 'Blog', href: notMain ? '/blog' : '#blog' },
-		{ name: 'Contact', href: notMain ? '/#contact' : '#contact' },
-	];
+  // Prevent scroll when mobile menu is open
+  useEffect(() => {
+    if (isOpen) {
+      document.body.style.overflow = "hidden"
+    } else {
+      document.body.style.overflow = ""
+    }
+    return () => {
+      document.body.style.overflow = ""
+    }
+  }, [isOpen])
 
-	// Add this function to handle smooth scrolling
-	const handleNavClick = (
-		e: React.MouseEvent<HTMLAnchorElement>,
-		href: string
-	) => {
-		// Only apply to hash links
-		if (href.startsWith('#')) {
-			e.preventDefault();
-			const element = document.querySelector(href);
-			if (element) {
-				// Get the navbar height to offset the scroll position
-				const navbarHeight = document.querySelector('nav')?.offsetHeight || 0;
-				const elementPosition =
-					element.getBoundingClientRect().top + window.scrollY;
+  const navLinks = [
+    { name: "Home", href: notMain ? "/" : "#home" },
+    { name: "Journey", href: notMain ? "/#journey" : "#journey" },
+    { name: "Skills", href: notMain ? "/#skills" : "#skills" },
+    { name: "Projects", href: notMain ? "/#projects" : "#projects" },
+    { name: "Blog", href: notMain ? "/blog" : "#blog" },
+    { name: "Contact", href: notMain ? "/#contact" : "#contact" },
+  ]
 
-				// Scroll to element with offset for navbar
-				window.scrollTo({
-					top: elementPosition - navbarHeight,
-					behavior: 'smooth',
-				});
-			}
-			// Close mobile menu if open
-			if (isOpen) {
-				setIsOpen(false);
-			}
-		}
-	};
+  const handleNavClick = (e: React.MouseEvent<HTMLAnchorElement>, href: string) => {
+    if (href.startsWith("#")) {
+      e.preventDefault()
+      const element = document.querySelector(href)
+      if (element) {
+        const navbarHeight = document.querySelector("nav")?.offsetHeight || 64
+        const elementPosition = element.getBoundingClientRect().top + window.scrollY
 
-	return (
-		<nav
-			className={`fixed w-full z-50 transition-all duration-300 ${
-				scrolled
-					? 'bg-background/80 backdrop-blur-md shadow-md'
-					: 'bg-transparent'
-			}`}
-		>
-			<div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-				<div className="flex items-center justify-between h-16">
-					<motion.div
-						initial={{ opacity: 0, x: -20 }}
-						animate={{ opacity: 1, x: 0 }}
-						transition={{ duration: 0.5 }}
-						className="flex-shrink-0"
-					>
-						<Link href="/" className="text-xl font-bold relative group">
-							<span className="logo-text">MJN</span>
-							<span className="absolute -inset-1 -z-10 rounded-md bg-gradient-to-r from-violet-600/20 via-purple-500/20 to-fuchsia-500/20 opacity-0 blur-sm transition-all duration-300 group-hover:opacity-100"></span>
-						</Link>
-					</motion.div>
+        window.scrollTo({
+          top: elementPosition - navbarHeight,
+          behavior: "smooth",
+        })
+      }
+      if (isOpen) {
+        setIsOpen(false)
+      }
+    }
+  }
 
-					<div className="hidden md:block">
-						<div className="ml-10 flex items-center space-x-4">
-							{navLinks.map((link, index) => (
-								<motion.div
-									key={link.name}
-									initial={{ opacity: 0, y: -10 }}
-									animate={{ opacity: 1, y: 0 }}
-									transition={{ duration: 0.5, delay: index * 0.1 }}
-								>
-									<Link
-										href={link.href}
-										className={`relative px-3 py-2 rounded-md text-sm font-medium transition-colors ${
-											activeSection ===
-											(link.href === '#' ? '' : link.href.substring(1))
-												? 'text-primary'
-												: 'text-foreground/80 hover:text-primary'
-										}`}
-										onClick={(e) => handleNavClick(e, link.href)}
-									>
-										{link.name}
-										{activeSection ===
-											(link.href === '#' ? '' : link.href.substring(1)) && (
-											<motion.span
-												className="absolute bottom-0 left-0 w-full h-0.5 bg-primary rounded-full md:hidden"
-												layoutId="navbar-indicator"
-												transition={{
-													type: 'spring',
-													stiffness: 300,
-													damping: 30,
-												}}
-											/>
-										)}
-									</Link>
-								</motion.div>
-							))}
-							<motion.div
-								initial={{ opacity: 0 }}
-								animate={{ opacity: 1 }}
-								className="relative"
-							>
-								<motion.button
-									whileHover={{ scale: 1.05 }}
-									whileTap={{ scale: 0.95 }}
-									onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
-									className={`relative h-10 w-10 rounded-full flex items-center justify-center bg-secondary/50 hover:bg-secondary transition-colors duration-300`}
-									aria-label={`Switch to ${
-										theme === 'dark' ? 'light' : 'dark'
-									} mode`}
-								>
-									<motion.div
-										initial={false}
-										animate={{
-											rotate: theme === 'dark' ? 0 : 180,
-											opacity: 1,
-										}}
-										transition={{ duration: 0.5, type: 'spring' }}
-										className="absolute"
-									>
-										{theme === 'dark' ? (
-											<Moon className="h-5 w-5 text-primary" />
-										) : (
-											<Sun className="h-5 w-5 text-accent" />
-										)}
-									</motion.div>
-								</motion.button>
-							</motion.div>
-						</div>
-					</div>
+  return (
+    <nav
+      className={`fixed w-full z-50 transition-all duration-300 ${
+        scrolled
+          ? "bg-background/60 backdrop-blur-xl border-b border-border/30"
+          : "bg-transparent border-b border-transparent"
+      }`}
+    >
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="flex items-center justify-between h-16">
+          
+          {/* Logo */}
+          <motion.div
+            initial={{ opacity: 0, x: -20 }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={{ duration: 0.5 }}
+          >
+            <Link href="/" className="text-lg font-display font-bold tracking-tight text-foreground transition-colors hover:text-primary">
+              MJN
+            </Link>
+          </motion.div>
 
-					<div className="md:hidden flex items-center">
-						<motion.button
-							whileHover={{ scale: 1.05 }}
-							whileTap={{ scale: 0.95 }}
-							onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
-							className={`relative h-10 w-10 rounded-full flex items-center justify-center bg-secondary/50 hover:bg-secondary transition-colors duration-300 mr-2`}
-							aria-label={`Switch to ${
-								theme === 'dark' ? 'light' : 'dark'
-							} mode`}
-						>
-							<motion.div
-								initial={false}
-								animate={{
-									rotate: theme === 'dark' ? 0 : 180,
-									opacity: 1,
-								}}
-								transition={{ duration: 0.5, type: 'spring' }}
-								className="absolute"
-							>
-								{theme === 'dark' ? (
-									<Moon className="h-5 w-5 text-primary" />
-								) : (
-									<Sun className="h-5 w-5 text-accent" />
-								)}
-							</motion.div>
-						</motion.button>
-						<button
-							onClick={toggleMenu}
-							className="inline-flex items-center justify-center p-2 rounded-md text-foreground hover:text-primary focus:outline-none"
-						>
-							{isOpen ? (
-								<X className="block h-6 w-6" aria-hidden="true" />
-							) : (
-								<Menu className="block h-6 w-6" aria-hidden="true" />
-							)}
-						</button>
-					</div>
-				</div>
-			</div>
+          {/* Desktop Navigation */}
+          <div className="hidden md:flex items-center space-x-1">
+            {navLinks.map((link, index) => {
+              const sectionId = link.href.startsWith("#") ? link.href.substring(1) : link.href.substring(1)
+              const isActive = activeSection === sectionId || (link.name === "Home" && activeSection === "home")
 
-			{/* Mobile menu */}
-			<AnimatePresence>
-				{isOpen && (
-					<motion.div
-						initial={{ opacity: 0, height: 0 }}
-						animate={{ opacity: 1, height: 'auto' }}
-						exit={{ opacity: 0, height: 0 }}
-						transition={{ duration: 0.3 }}
-						className="md:hidden bg-background/95 backdrop-blur-md"
-					>
-						<div className="px-2 pt-2 pb-3 space-y-1 sm:px-3">
-							{navLinks.map((link) => (
-								<Link
-									key={link.name}
-									href={link.href}
-									className={`block px-3 py-2 rounded-md text-base font-medium ${
-										activeSection ===
-										(link.href === '#' ? '' : link.href.substring(1))
-											? 'text-primary'
-											: 'text-foreground/80 hover:text-primary'
-									}`}
-									onClick={(e) => {
-										handleNavClick(e, link.href);
-										setIsOpen(false);
-									}}
-								>
-									{link.name}
-								</Link>
-							))}
-						</div>
-					</motion.div>
-				)}
-			</AnimatePresence>
-		</nav>
-	);
-};
+              return (
+                <motion.div
+                  key={link.name}
+                  initial={{ opacity: 0, y: -10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.4, delay: index * 0.04 }}
+                >
+                  <Link
+                    href={link.href}
+                    className={`text-[13px] font-medium transition-colors px-3 py-2 rounded-md ${
+                      isActive ? "text-primary" : "text-foreground/50 hover:text-foreground/80"
+                    }`}
+                    onClick={(e) => handleNavClick(e, link.href)}
+                  >
+                    {link.name}
+                  </Link>
+                </motion.div>
+              )
+            })}
 
-export default Navbar;
+            {/* Theme Toggle Button */}
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ delay: 0.3 }}
+            >
+              <motion.button
+                whileTap={{ scale: 0.95 }}
+                onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
+                className="h-8 w-8 rounded-md flex items-center justify-center hover:bg-muted/30 transition-colors ml-2"
+                aria-label="Toggle theme"
+              >
+                <div className="relative w-4 h-4 flex items-center justify-center">
+                  <Sun className="h-3.5 w-3.5 text-accent rotate-0 scale-100 transition-all dark:-rotate-90 dark:scale-0" />
+                  <Moon className="absolute h-3.5 w-3.5 text-primary rotate-90 scale-0 transition-all dark:rotate-0 dark:scale-100" />
+                </div>
+              </motion.button>
+            </motion.div>
+          </div>
+
+          {/* Mobile Right Controls */}
+          <div className="md:hidden flex items-center gap-3">
+            <motion.button
+              whileTap={{ scale: 0.95 }}
+              onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
+              className="h-9 w-9 rounded-lg flex items-center justify-center bg-muted/40 border border-border/50 hover:bg-muted transition-colors"
+              aria-label="Toggle theme"
+            >
+              <div className="relative w-5 h-5 flex items-center justify-center">
+                <Sun className="h-4 w-4 text-accent rotate-0 scale-100 transition-all dark:-rotate-90 dark:scale-0" />
+                <Moon className="absolute h-4 w-4 text-primary rotate-90 scale-0 transition-all dark:rotate-0 dark:scale-100" />
+              </div>
+            </motion.button>
+            <button
+              onClick={toggleMenu}
+              className="inline-flex items-center justify-center p-2 rounded-lg text-foreground/80 hover:text-primary hover:bg-muted/40 focus:outline-none"
+              aria-expanded={isOpen}
+            >
+              {isOpen ? <X className="block h-5 w-5" /> : <Menu className="block h-5 w-5" />}
+            </button>
+          </div>
+
+        </div>
+      </div>
+
+      {/* Full-Screen Mobile Menu Overlay */}
+      <AnimatePresence>
+        {isOpen && (
+          <motion.div
+            initial={{ opacity: 0, y: -20 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -20 }}
+            transition={{ duration: 0.3 }}
+            className="fixed inset-0 z-40 bg-background/98 backdrop-blur-2xl md:hidden flex flex-col justify-center px-6"
+          >
+            <div className="flex flex-col gap-6 text-center">
+              {navLinks.map((link, index) => {
+                const sectionId = link.href.startsWith("#") ? link.href.substring(1) : link.href.substring(1)
+                const isActive = activeSection === sectionId || (link.name === "Home" && activeSection === "home")
+
+                return (
+                  <motion.div
+                    key={link.name}
+                    initial={{ opacity: 0, y: 15 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ delay: index * 0.05 }}
+                  >
+                    <Link
+                      href={link.href}
+                      className={`text-2xl font-display font-semibold tracking-wide transition-colors block py-2 ${
+                        isActive ? "text-primary font-bold" : "text-foreground/75 hover:text-primary"
+                      }`}
+                      onClick={(e) => {
+                        handleNavClick(e, link.href)
+                        setIsOpen(false)
+                      }}
+                    >
+                      {link.name}
+                    </Link>
+                  </motion.div>
+                )
+              })}
+            </div>
+            
+            <div className="absolute bottom-10 left-0 right-0 text-center text-xs text-muted-foreground font-code">
+              © {new Date().getFullYear()} Mohammad Javad Najafi
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </nav>
+  )
+}
+
+export default Navbar

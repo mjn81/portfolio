@@ -20,10 +20,7 @@ import Footer from '@/components/footer';
 import LoadingScreen from '@/components/loading-screen';
 import ScrollToTop from '@/components/scroll-to-top';
 import ScrollProgress from '@/components/scroll-progress';
-import { Caveat } from 'next/font/google';
 import { Skeleton } from '@/components/ui/skeleton';
-
-const caveat = Caveat({ subsets: ['latin'] });
 
 // Animation variants
 const containerVariants = {
@@ -253,7 +250,7 @@ export default function BlogPage() {
 							transition={{ duration: 0.5 }}
 							className="text-center"
 						>
-							<span className={`${caveat.className} text-accent text-xl`}>
+							<span className="section-label">
 								My Thoughts
 							</span>
 							<h1 className="text-4xl md:text-5xl font-bold mt-2 mb-4">

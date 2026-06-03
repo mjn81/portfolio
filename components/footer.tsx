@@ -1,159 +1,84 @@
 "use client"
 
-import { motion } from "framer-motion"
+import type React from "react"
 import Link from "next/link"
-import { Github, Linkedin, Twitter } from "lucide-react"
-import { ThemeToggle } from "@/components/theme-toggle"
+import { Github, Linkedin } from "lucide-react"
 
 const Footer = () => {
   const currentYear = new Date().getFullYear()
 
+  const handleNavClick = (e: React.MouseEvent<HTMLAnchorElement>, href: string) => {
+    if (href.startsWith("#")) {
+      e.preventDefault()
+      const element = document.querySelector(href)
+      if (element) {
+        const navbarHeight = document.querySelector("nav")?.offsetHeight || 64
+        const elementPosition = element.getBoundingClientRect().top + window.scrollY
+
+        window.scrollTo({
+          top: elementPosition - navbarHeight,
+          behavior: "smooth",
+        })
+      }
+    }
+  }
+
   return (
-		<footer className="bg-background border-t border-border py-12 relative overflow-hidden">
-			{/* Background elements */}
-			<div className="absolute inset-0 bg-[url('/placeholder.svg?height=2&width=2')] bg-[length:30px_30px] opacity-[0.02] pointer-events-none" />
+    <footer className="bg-background border-t border-border/30 py-8 relative overflow-hidden">
+      <div className="container mx-auto px-4 relative z-10">
+        <div className="flex flex-col md:flex-row items-center justify-between gap-6">
+          
+          {/* Logo & Info */}
+          <div className="flex flex-col items-center md:items-start gap-1">
+            <Link href="/" className="text-base font-display font-bold text-foreground">
+              MJN
+            </Link>
+            <p className="text-[10px] text-muted-foreground font-code uppercase tracking-wider">
+              I build things that think.
+            </p>
+          </div>
 
-			<div className="container mx-auto px-4">
-				<div className="grid grid-cols-1 md:grid-cols-4 gap-8">
-					<motion.div
-						initial={{ opacity: 0, y: 20 }}
-						whileInView={{ opacity: 1, y: 0 }}
-						viewport={{ once: true }}
-						transition={{ duration: 0.5 }}
-						className="md:col-span-2"
-					>
-						<Link
-							href="/"
-							className="text-2xl font-bold mb-4 block relative group"
-						>
-							<span className="logo-text">MJN</span>
-							<span className="absolute -inset-1 -z-10 rounded-md bg-gradient-to-r from-violet-600/20 via-purple-500/20 to-fuchsia-500/20 opacity-0 blur-sm transition-all duration-300 group-hover:opacity-100"></span>
-						</Link>
-						<p className="text-foreground/70 mb-6 max-w-md">
-							Crafting innovative solutions at the intersection of software
-							engineering and artificial intelligence.
-						</p>
-						<div className="flex space-x-4">
-							<a
-								href="https://github.com/mjn81"
-								target="_blank"
-								rel="noopener noreferrer"
-								className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center hover:bg-primary hover:text-primary-foreground transition-colors"
-							>
-								<Github className="h-5 w-5" />
-							</a>
-							<a
-								href="https://www.linkedin.com/in/mohammad-javad-najafi-670ba0235/"
-								target="_blank"
-								rel="noopener noreferrer"
-								className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center hover:bg-primary hover:text-primary-foreground transition-colors"
-							>
-								<Linkedin className="h-5 w-5" />
-							</a>
-							<ThemeToggle />
-						</div>
-					</motion.div>
+          {/* Inline Navigation */}
+          <div className="flex flex-wrap justify-center gap-x-6 gap-y-2 text-xs font-medium text-muted-foreground">
+            <Link href="#home" onClick={(e) => handleNavClick(e, "#home")} className="hover:text-primary transition-colors">Home</Link>
+            <Link href="#journey" onClick={(e) => handleNavClick(e, "#journey")} className="hover:text-primary transition-colors">Journey</Link>
+            <Link href="#skills" onClick={(e) => handleNavClick(e, "#skills")} className="hover:text-primary transition-colors">Skills</Link>
+            <Link href="#projects" onClick={(e) => handleNavClick(e, "#projects")} className="hover:text-primary transition-colors">Projects</Link>
+            <Link href="/blog" className="hover:text-primary transition-colors">Blog</Link>
+            <Link href="#contact" onClick={(e) => handleNavClick(e, "#contact")} className="hover:text-primary transition-colors">Contact</Link>
+          </div>
 
-					<motion.div
-						initial={{ opacity: 0, y: 20 }}
-						whileInView={{ opacity: 1, y: 0 }}
-						viewport={{ once: true }}
-						transition={{ duration: 0.5, delay: 0.2 }}
-					>
-						<h3 className="font-bold text-lg mb-4">Quick Links</h3>
-						<ul className="space-y-2">
-							<li>
-								<Link
-									href="/"
-									className="text-foreground/70 hover:text-primary transition-colors"
-								>
-									Home
-								</Link>
-							</li>
-							<li>
-								<Link
-									href="#journey"
-									className="text-foreground/70 hover:text-primary transition-colors"
-								>
-									Journey
-								</Link>
-							</li>
-							<li>
-								<Link
-									href="#skills"
-									className="text-foreground/70 hover:text-primary transition-colors"
-								>
-									Skills
-								</Link>
-							</li>
-							<li>
-								<Link
-									href="#projects"
-									className="text-foreground/70 hover:text-primary transition-colors"
-								>
-									Projects
-								</Link>
-							</li>
-							<li>
-								<Link
-									href="#blog"
-									className="text-foreground/70 hover:text-primary transition-colors"
-								>
-									Blog
-								</Link>
-							</li>
-							<li>
-								<Link
-									href="#contact"
-									className="text-foreground/70 hover:text-primary transition-colors"
-								>
-									Contact
-								</Link>
-							</li>
-						</ul>
-					</motion.div>
+          {/* Social Links & Copyright */}
+          <div className="flex items-center gap-4">
+            <div className="flex gap-2">
+              <a
+                href="https://github.com/mjn81"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="w-7 h-7 rounded-lg bg-muted/20 border border-border/30 flex items-center justify-center hover:bg-primary/10 hover:text-primary transition-all"
+                aria-label="GitHub"
+              >
+                <Github className="h-3.5 w-3.5" />
+              </a>
+              <a
+                href="https://www.linkedin.com/in/mohammad-javad-najafi-670ba0235/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="w-7 h-7 rounded-lg bg-muted/20 border border-border/30 flex items-center justify-center hover:bg-primary/10 hover:text-primary transition-all"
+                aria-label="LinkedIn"
+              >
+                <Linkedin className="h-3.5 w-3.5" />
+              </a>
+            </div>
+            <span className="text-[11px] text-muted-foreground font-code border-l border-border pl-4">
+              © {currentYear} Mohammad Javad Najafi
+            </span>
+          </div>
 
-					<motion.div
-						initial={{ opacity: 0, y: 20 }}
-						whileInView={{ opacity: 1, y: 0 }}
-						viewport={{ once: true }}
-						transition={{ duration: 0.5, delay: 0.4 }}
-					>
-						<h3 className="font-bold text-lg mb-4">Contact</h3>
-						<ul className="space-y-2">
-							<li className="text-foreground/70">Tehran, Iran</li>
-							<li>
-								<a
-									href="mailto:contact@mjnajafi.com"
-									className="text-foreground/70 hover:text-primary transition-colors"
-								>
-                  mjndev1831@gmail.com
-								</a>
-							</li>
-							<li>
-								<a
-									href="tel:+989123456789"
-									className="text-foreground/70 hover:text-primary transition-colors"
-								>
-									+98 994 151 8698
-								</a>
-							</li>
-						</ul>
-					</motion.div>
-				</div>
-
-				<motion.div
-					initial={{ opacity: 0 }}
-					whileInView={{ opacity: 1 }}
-					viewport={{ once: true }}
-					transition={{ duration: 0.5, delay: 0.6 }}
-					className="border-t border-border mt-12 pt-6 text-center text-foreground/60"
-				>
-					<p>© {currentYear} Mohammad Javad Najafi. All rights reserved.</p>
-				</motion.div>
-			</div>
-		</footer>
-	);
+        </div>
+      </div>
+    </footer>
+  )
 }
 
 export default Footer

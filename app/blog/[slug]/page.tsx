@@ -12,7 +12,6 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import Navbar from "@/components/navbar"
 import ScrollToTop from "@/components/scroll-to-top"
 import ScrollProgress from "@/components/scroll-progress"
-import { Caveat } from "next/font/google"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Post } from "@/types/post"
 import { User } from "@/hooks/use-auth"
@@ -23,8 +22,6 @@ import { markedHighlight } from "marked-highlight"
 import hljs from 'highlight.js'
 // import 'highlight.js/styles/github-dark.css'
 import 'highlight.js/styles/atom-one-dark.css'
-
-const caveat = Caveat({ subsets: ["latin"] })
 
 interface BlogPostData extends Omit<Post, 'author' | 'tags'> {
     author: User | null;

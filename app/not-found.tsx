@@ -7,9 +7,7 @@ import { Button } from "@/components/ui/button"
 import { Home, ArrowLeft, RefreshCw } from "lucide-react"
 import Navbar from "@/components/navbar"
 import Footer from "@/components/footer"
-import { Caveat } from "next/font/google"
 
-const caveat = Caveat({ subsets: ["latin"] })
 
  const generateCodeLines = () => {
 		const lines = [];
@@ -132,7 +130,7 @@ export default function NotFound() {
             </motion.div>
 
             <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.2, duration: 0.5 }}>
-              <span className={`${caveat.className} text-accent text-xl md:text-2xl`}>Oops! Page not found</span>
+              <span className="font-display font-medium text-accent tracking-widest text-sm uppercase">Oops! Page not found</span>
             </motion.div>
 
             <motion.h2

@@ -24,14 +24,14 @@ const SectionWrapper = ({
   hasEffect?: boolean
   id?: string
 }) => (
-  <section
+  <div
     id={id}
     className={`relative ${
-      hasEffect ? "bg-gradient-to-br from-background to-background/80 backdrop-blur-sm" : ""
+      hasEffect ? "bg-surface/30" : "bg-background"
     }`}
   >
     {children}
-  </section>
+  </div>
 )
 
 export default function Home() {
@@ -42,12 +42,12 @@ export default function Home() {
     // Set initial body overflow to hidden
     document.body.style.overflow = "hidden"
 
-    // Simulate loading time - increased to allow the typing animation to complete
+    // Simulate loading time - reduced for faster first-paint feel
     const timer = setTimeout(() => {
       setIsPageLoading(false);
       // Ensure body overflow is reset to auto when loading is complete
       document.body.style.overflow = "auto"
-    }, 6000) // 6 seconds to ensure the typing animation completes
+    }, 1500) // 1.5 seconds loading time
 
     return () => {
       clearTimeout(timer)
