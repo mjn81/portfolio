@@ -79,7 +79,7 @@ const config: Config = {
             a: {
               color: "var(--tw-prose-links)",
               textDecoration: "underline",
-              textDecorationColor: "var(--tw-prose-links/30)",
+              textDecorationColor: theme("colors.primary.DEFAULT/30"),
               fontWeight: "500",
               "&:hover": {
                 textDecorationColor: "var(--tw-prose-links)",
