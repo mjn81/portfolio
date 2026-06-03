@@ -40,15 +40,14 @@ import Image from 'next/image';
 import type { Post } from '@/types/post';
 import type { Tag } from '@/types/tag';
 import { withAuth } from '@/hooks/use-auth';
-import { PageProps } from '@/.next/types/app/page';
-
 interface TagOption {
 	value: string;
 	label: string;
 }
 
-interface EditPostPageProps extends PageProps {
+interface EditPostPageProps {
 	params: Promise<{ id: string }>;
+	searchParams?: Promise<{ [key: string]: string | string[] | undefined }>;
 }
 
 function EditPostPage({ params }: EditPostPageProps) {
