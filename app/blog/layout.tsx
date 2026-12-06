@@ -3,14 +3,14 @@ import React from 'react';
 
 // --- Define Static Metadata ---
 export const metadata: Metadata = {
-    title: 'Blog - Mohammad Javad Najafi',
-    description: 'Read the latest articles and insights on software engineering, AI, and technology from Mohammad Javad Najafi.',
+    title: 'Writing',
+    description: 'Notes on backend systems, AI in production, and the work in between, by Mohammad Javad Najafi.',
     keywords: [
         'Blog', 'Software Engineering', 'AI', 'Technology', 'Articles', 'Insights', 'Mohammad Javad Najafi', 'Programming', 'Machine Learning', 'Web Development'
     ],
     openGraph: {
-        title: 'Blog - Mohammad Javad Najafi',
-        description: 'Read the latest articles and insights on software engineering, AI, and technology from Mohammad Javad Najafi.',
+        title: 'Writing | Mohammad Javad Najafi',
+        description: 'Notes on backend systems, AI in production, and the work in between, by Mohammad Javad Najafi.',
         url: '/blog',
         siteName: 'Mohammad Javad Najafi',
         images: [
@@ -29,8 +29,8 @@ export const metadata: Metadata = {
     },
     twitter: {
         card: 'summary_large_image',
-        title: 'Blog - Mohammad Javad Najafi',
-        description: 'Read the latest articles and insights on software engineering, AI, and technology from Mohammad Javad Najafi.',
+        title: 'Writing | Mohammad Javad Najafi',
+        description: 'Notes on backend systems, AI in production, and the work in between, by Mohammad Javad Najafi.',
         images: ['/opengraph-image.jpeg'],
     },
     robots: {

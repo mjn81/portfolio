@@ -1,0 +1,61 @@
+import { Marked, type Tokens } from "marked"
+import hljs from "highlight.js"
+
+export interface Heading {
+  id: string
+  text: string
+  depth: number
+}
+
+const escapeHtml = (s: string) =>
+  s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;")
+
+const stripTags = (s: string) => s.replace(/<[^>]*>/g, "").replace(/&[a-z#0-9]+;/gi, " ").trim()
+
+function slugify(text: string) {
+  return (
+    text
+      .toLowerCase()
+      .replace(/[^\p{L}\p{N}\s-]/gu, "")
+      .trim()
+      .replace(/\s+/g, "-") || "section"
+  )
+}
+
+/**
+ * Renders post markdown to HTML on the server. Headings get stable ids for the
+ * outline; code blocks get a header with the language and a copy button
+ * (wired up on the client by <CodeCopy />).
+ */
+export function renderMarkdown(source: string): { html: string; headings: Heading[] } {
+  const headings: Heading[] = []
+  const used = new Map<string, number>()
+
+  const marked = new Marked({ gfm: true })
+  marked.use({
+    renderer: {
+      heading(this: any, token: Tokens.Heading) {
+        const inner = this.parser.parseInline(token.tokens)
+        const text = stripTags(inner)
+        const base = slugify(text)
+        const n = used.get(base) ?? 0
+        used.set(base, n + 1)
+        const id = n ? `${base}-${n}` : base
+        if (token.depth === 2 || token.depth === 3) headings.push({ id, text, depth: token.depth })
+        return `<h${token.depth} id="${id}">${inner}</h${token.depth}>\n`
+      },
+      code(token: Tokens.Code) {
+        const lang = (token.lang || "").split(/\s+/)[0]
+        const known = lang && hljs.getLanguage(lang)
+        const highlighted = known
+          ? hljs.highlight(token.text, { language: lang, ignoreIllegals: true }).value
+          : escapeHtml(token.text)
+        const label = known ? escapeHtml(lang) : "text"
+        return `<div class="code-block my-7 overflow-hidden rounded-lg border bg-background"><div class="flex h-11 items-center justify-between border-b pl-4 pr-2 font-mono text-xs text-muted-foreground"><span>${label}</span><button type="button" data-copy class="h-8 rounded-md border bg-surface px-2.5 text-xs text-foreground transition-colors hover:bg-muted">Copy</button></div><pre><code class="hljs">${highlighted}</code></pre></div>\n`
+      },
+    },
+  })
+
+  const html = marked.parse(source, { async: false }) as string
+  return { html, headings }
+}

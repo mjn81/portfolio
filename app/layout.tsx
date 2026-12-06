@@ -1,49 +1,43 @@
 import type React from "react"
 import type { Metadata } from "next"
-import { Inter, Space_Grotesk, JetBrains_Mono } from "next/font/google"
+import { Geist, Geist_Mono } from "next/font/google"
 import "./globals.css"
-import { ThemeProvider } from "@/components/theme-provider"
+import { ThemeProvider, themeInitScript } from "@/components/theme-provider"
 import { Toaster } from "@/components/ui/toaster"
 import { CookieConsent } from "@/components/cookie-consent"
-import { PageLoadingProvider } from "@/app/contexts/page-loading-context"
 import { SpeedInsights } from "@vercel/speed-insights/next"
 import { Analytics } from '@vercel/analytics/next'
 
-const inter = Inter({
+const geist = Geist({
   subsets: ["latin"],
-  variable: "--font-inter",
+  variable: "--font-geist",
   display: "swap",
 })
 
-const spaceGrotesk = Space_Grotesk({
+const geistMono = Geist_Mono({
   subsets: ["latin"],
-  variable: "--font-space-grotesk",
+  variable: "--font-geist-mono",
   display: "swap",
-  weight: ["400", "500", "600", "700"],
 })
 
-const jetbrainsMono = JetBrains_Mono({
-  subsets: ["latin"],
-  variable: "--font-jetbrains-mono",
-  display: "swap",
-  weight: ["400", "500"],
-})
+const description =
+  "Mohammad Javad Najafi, full-stack software and AI engineer. Go and Node.js backends, React frontends, native apps, and the AI inside them."
 
 export const metadata: Metadata = {
   title: {
     template: '%s | Mohammad Javad Najafi',
-    default: 'Mohammad Javad Najafi | Software & AI Engineer',
+    default: 'Mohammad Javad Najafi | Full-Stack Software & AI Engineer',
   },
-  description: "Portfolio of Mohammad Javad Najafi, Senior Software and AI Engineer",
-  metadataBase: new URL(process.env.NEXT_PUBLIC_BASE_URL || 'http://localhost:3000'),
+  description,
+  metadataBase: new URL(process.env.NEXT_PUBLIC_BASE_URL || 'https://mnajafi.com'),
   keywords: [
     'Mohammad Javad Najafi', 'Software Engineer', 'AI Engineer', 'Portfolio',
-    'Machine Learning', 'Full Stack', 'React', 'Next.js', 'TypeScript',
-    'Node.js', 'Supabase', 'OpenAI', 'Blog', 'Tech', 'Startup', 'Innovation'
+    'Machine Learning', 'Full Stack', 'Go', 'React', 'Next.js', 'TypeScript',
+    'Node.js', 'RAG', 'WebRTC', 'Blog'
   ],
   openGraph: {
-    title: 'Mohammad Javad Najafi | Software & AI Engineer',
-    description: 'Portfolio of Mohammad Javad Najafi, Senior Software and AI Engineer',
+    title: 'Mohammad Javad Najafi | Full-Stack Software & AI Engineer',
+    description,
     url: '/',
     siteName: 'Mohammad Javad Najafi',
     images: [
@@ -62,8 +56,8 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Mohammad Javad Najafi | Software & AI Engineer',
-    description: 'Portfolio of Mohammad Javad Najafi, Senior Software and AI Engineer',
+    title: 'Mohammad Javad Najafi | Full-Stack Software & AI Engineer',
+    description,
     images: ['/opengraph-image.jpeg'],
   },
   robots: {
@@ -89,25 +83,20 @@ export default function RootLayout({
     <html
       lang="en"
       suppressHydrationWarning
-      className={`${inter.variable} ${spaceGrotesk.variable} ${jetbrainsMono.variable}`}
+      className={`${geist.variable} ${geistMono.variable}`}
     >
-      <PageLoadingProvider>
-        <body className={inter.className}>
-          <ThemeProvider
-            attribute="class"
-            defaultTheme="dark"
-            enableSystem
-            disableTransitionOnChange={false}
-            storageKey="mjn-portfolio-theme"
-          >
-            {children}
-          </ThemeProvider>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
+      </head>
+      <body className="font-sans">
+        <ThemeProvider>
+          {children}
           <Toaster />
           <CookieConsent />
-          <SpeedInsights />
-          <Analytics />
-        </body>
-      </PageLoadingProvider>
+        </ThemeProvider>
+        <SpeedInsights />
+        <Analytics />
+      </body>
     </html>
   )
 }

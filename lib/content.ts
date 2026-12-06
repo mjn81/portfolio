@@ -1,0 +1,145 @@
+import { cache } from "react"
+import { createClient, type SupabaseClient } from "@supabase/supabase-js"
+
+/**
+ * Read-only queries for the public pages, run on the server. Each returns an
+ * empty result instead of throwing when Supabase is unreachable or not
+ * configured, so a missing env var never takes the site down.
+ */
+
+let client: SupabaseClient | null | undefined
+
+function db(): SupabaseClient | null {
+  if (client !== undefined) return client
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL
+  const key = process.env.SUPABASE_SERVICE_ROLE_KEY
+  client = url && key ? createClient(url, key, { auth: { autoRefreshToken: false, persistSession: false } }) : null
+  return client
+}
+
+export interface PostSummary {
+  id: string
+  slug: string
+  title: string
+  excerpt: string | null
+  published_at: string | null
+  read_time: string | null
+  tags: string[]
+}
+
+export interface PostDetail extends PostSummary {
+  content: string
+  image: string | null
+  image_alt_text: string | null
+  meta_title: string | null
+  meta_description: string | null
+  og_image_url: string | null
+  og_title: string | null
+  og_description: string | null
+  seo_keywords: string | null
+  seo_canonical_url: string | null
+  author: { name: string | null; avatar: string | null; role: string | null } | null
+}
+
+export interface ProjectSummary {
+  id: string
+  title: string
+  description: string
+  image_url: string | null
+  image_alt_text: string | null
+  tags: string[]
+  demo_link: string | null
+  github_link: string | null
+}
+
+const toTagNames = (postTags: any): string[] =>
+  Array.isArray(postTags) ? postTags.map((pt: any) => pt?.tags?.name).filter(Boolean) : []
+
+function toSummary(row: any): PostSummary {
+  return {
+    id: row.id,
+    slug: row.slug,
+    title: row.title,
+    excerpt: row.excerpt ?? null,
+    published_at: row.published_at ?? null,
+    read_time: row.read_time ?? null,
+    tags: toTagNames(row.post_tags),
+  }
+}
+
+export async function getPublishedPosts(limit = 50): Promise<PostSummary[]> {
+  const sb = db()
+  if (!sb) return []
+  const { data, error } = await sb
+    .from("posts")
+    .select("id, slug, title, excerpt, published_at, read_time, post_tags ( tags ( name ) )")
+    .eq("status", "published")
+    .order("published_at", { ascending: false })
+    .limit(limit)
+  if (error) {
+    console.error("getPublishedPosts:", error.message)
+    return []
+  }
+  return (data ?? []).map(toSummary)
+}
+
+export const getPostBySlug = cache(async (slug: string): Promise<PostDetail | null> => {
+  const sb = db()
+  if (!sb) return null
+  const { data, error } = await sb
+    .from("posts")
+    .select("*, author:users ( name, avatar, role ), post_tags ( tags ( name ) )")
+    .eq("slug", slug)
+    .eq("status", "published")
+    .maybeSingle()
+  if (error) {
+    console.error("getPostBySlug:", error.message)
+    return null
+  }
+  if (!data) return null
+  return {
+    ...toSummary(data),
+    content: data.content ?? "",
+    image: data.image ?? null,
+    image_alt_text: data.image_alt_text ?? null,
+    meta_title: data.meta_title ?? null,
+    meta_description: data.meta_description ?? null,
+    og_image_url: data.og_image_url ?? null,
+    og_title: data.og_title ?? null,
+    og_description: data.og_description ?? null,
+    seo_keywords: data.seo_keywords ?? null,
+    seo_canonical_url: data.seo_canonical_url ?? null,
+    author: data.author ?? null,
+  }
+})
+
+export async function getPublishedProjects(): Promise<ProjectSummary[]> {
+  const sb = db()
+  if (!sb) return []
+  const { data, error } = await sb
+    .from("projects")
+    .select("*")
+    .eq("status", "published")
+    .order("sort_order", { ascending: false, nullsFirst: false })
+  if (error) {
+    console.error("getPublishedProjects:", error.message)
+    return []
+  }
+  return (data ?? []).map((p: any) => ({
+    id: p.id,
+    title: p.title,
+    description: p.description ?? "",
+    image_url: p.image_url ?? null,
+    image_alt_text: p.image_alt_text ?? null,
+    tags: typeof p.tags === "string" ? p.tags.split(",").map((t: string) => t.trim()).filter(Boolean) : Array.isArray(p.tags) ? p.tags : [],
+    demo_link: p.demo_link ?? null,
+    github_link: p.github_link ?? null,
+  }))
+}
+
+export function formatDate(value: string | null, style: "short" | "long" = "short") {
+  if (!value) return ""
+  const date = new Date(value)
+  if (Number.isNaN(date.getTime())) return ""
+  return date.toLocaleDateString("en-US", style === "long" ? { year: "numeric", month: "long", day: "numeric" } : { year: "numeric", month: "short", day: "numeric" })
+}
