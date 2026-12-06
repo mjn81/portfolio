@@ -50,6 +50,7 @@ export interface ProjectSummary {
   tags: string[]
   demo_link: string | null
   github_link: string | null
+  featured: boolean
 }
 
 const toTagNames = (postTags: any): string[] =>
@@ -134,6 +135,7 @@ export async function getPublishedProjects(): Promise<ProjectSummary[]> {
     tags: typeof p.tags === "string" ? p.tags.split(",").map((t: string) => t.trim()).filter(Boolean) : Array.isArray(p.tags) ? p.tags : [],
     demo_link: p.demo_link ?? null,
     github_link: p.github_link ?? null,
+    featured: Boolean(p.featured),
   }))
 }
 

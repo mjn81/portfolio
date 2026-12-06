@@ -82,42 +82,6 @@ export const STACK = [
   { area: "Security", items: "RBAC, HttpOnly JWT, Argon2id, AES-256-GCM, rate limiting, audit logs" },
 ] as const
 
-export interface SelectedProject {
-  title: string
-  summary: string
-  detail?: string
-  stack: string[]
-  links: { label: string; href: string }[]
-}
-
-/** Shown first; projects from the database are listed after these. */
-export const SELECTED_PROJECTS: SelectedProject[] = [
-  {
-    title: "Cove",
-    summary: "Self-hosted encrypted chat. About 150K lines, built alone.",
-    detail:
-      "Go server, React web, Wails desktop and native Android. Client-side AES-256-GCM, zero-persistence end-to-end chats, and WebRTC group calls on a Pion SFU.",
-    stack: ["Go", "React 19", "Kotlin", "Wails", "WebRTC"],
-    links: [
-      { label: "covechat.dev", href: "https://covechat.dev" },
-      { label: "Source", href: "https://github.com/mjn81/cove-chat" },
-    ],
-  },
-  {
-    title: "MRUD Chat",
-    summary: "Enterprise RAG assistant, about 3,000 queries a day under 300 ms median.",
-    detail: "Built with Amirkabir University. Semantic clustering cut first-token latency by 70%.",
-    stack: ["Python", "LangChain", "FastAPI", "Next.js", "Langfuse"],
-    links: [{ label: "chatbot.mrud.site", href: "https://chatbot.mrud.site/" }],
-  },
-  {
-    title: "Shaya v2",
-    summary: "Psychometric assessment platform with web, desktop and Android exam clients.",
-    stack: ["Go", "React 19", "Kotlin", "PostgreSQL"],
-    links: [{ label: "shaya-hrd.com", href: "https://shaya-hrd.com/" }],
-  },
-]
-
 export const ACADEMIC = [
   {
     title: "M.Sc. Artificial Intelligence and Robotics",

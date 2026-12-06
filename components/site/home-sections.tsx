@@ -2,7 +2,7 @@ import Link from "next/link"
 import Image from "next/image"
 import { Section, SectionTitle } from "@/components/site/frame"
 import ContactForm from "@/components/site/contact-form"
-import { ACADEMIC, EXPERIENCE, PROFILE, SELECTED_PROJECTS, STACK } from "@/data/profile"
+import { ACADEMIC, EXPERIENCE, PROFILE, STACK } from "@/data/profile"
 import { formatDate, type PostSummary, type ProjectSummary } from "@/lib/content"
 
 const mono = "font-mono text-[12px] text-muted-foreground"
@@ -85,10 +85,26 @@ function ExternalLinks({ links }: { links: { label: string; href: string }[] }) 
   )
 }
 
+const paragraphs = (text: string) => text.split(/\n\s*\n/).map((t) => t.trim()).filter(Boolean)
+
+const projectLinks = (p: ProjectSummary) => [
+  ...(p.demo_link ? [{ label: p.demo_link.replace(/^https?:\/\//, "").replace(/\/$/, ""), href: p.demo_link }] : []),
+  ...(p.github_link ? [{ label: "Source", href: p.github_link }] : []),
+]
+
+function Cover({ p, sizes, priority }: { p: ProjectSummary; sizes: string; priority?: boolean }) {
+  if (!p.image_url) return null
+  return (
+    <div className="relative aspect-[16/10] overflow-hidden rounded-md border bg-muted">
+      <Image src={p.image_url} alt={p.image_alt_text || p.title} fill sizes={sizes} priority={priority} className="object-cover" />
+    </div>
+  )
+}
+
 export function Projects({ fromDb }: { fromDb: ProjectSummary[] }) {
-  const [featured, ...rest] = SELECTED_PROJECTS
-  const known = new Set(SELECTED_PROJECTS.map((p) => p.title.toLowerCase()))
-  const more = fromDb.filter((p) => !known.has(p.title.toLowerCase()))
+  if (fromDb.length === 0) return null
+  const featured = fromDb.find((p) => p.featured) ?? fromDb[0]
+  const rest = fromDb.filter((p) => p.id !== featured.id)
 
   return (
     <Section id="projects" aria-labelledby="projects-title">
@@ -96,65 +112,38 @@ export function Projects({ fromDb }: { fromDb: ProjectSummary[] }) {
         <SectionTitle id="projects-title">Selected projects</SectionTitle>
       </div>
 
-      <article className="grid items-center gap-10 border-t px-5 py-10 sm:px-8 md:grid-cols-2">
+      <article className="grid items-center gap-10 border-t px-5 py-10 sm:px-8 md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
         <div>
           <p className="text-[13px] text-muted-foreground">Featured</p>
           <h3 className="mt-2 text-2xl font-semibold tracking-[-0.03em]">{featured.title}</h3>
-          <p className="mt-3 max-w-[420px] text-[15px] leading-relaxed text-muted-foreground">{featured.summary}</p>
-          {featured.detail ? <p className="mt-3 max-w-[420px] text-[15px] leading-relaxed text-muted-foreground">{featured.detail}</p> : null}
-          <div className="mt-6">
-            <ExternalLinks links={featured.links} />
-          </div>
-        </div>
-        <dl aria-label={`${featured.title} at a glance`} className="grid grid-cols-2 gap-px overflow-hidden rounded-md border bg-border font-mono text-[13px]">
-          {[
-            ["Lines of code", "~150K"],
-            ["Clients", "Web, desktop, Android"],
-            ["Encryption", "AES-256-GCM"],
-            ["Calls", "WebRTC SFU"],
-          ].map(([k, v]) => (
-            <div key={k} className="bg-background p-5">
-              <dt className="text-muted-foreground">{k}</dt>
-              <dd className="mt-1.5 text-foreground">{v}</dd>
-            </div>
+          {paragraphs(featured.description).map((t) => (
+            <p key={t} className="mt-3 max-w-[440px] text-[15px] leading-relaxed text-muted-foreground">{t}</p>
           ))}
-          <div className="col-span-2 flex flex-wrap gap-x-3 bg-background p-5 text-muted-foreground">
-            {featured.stack.map((s) => (
-              <span key={s}>{s}</span>
-            ))}
-          </div>
-        </dl>
-      </article>
-
-      <div className="grid gap-px border-t bg-border md:grid-cols-2">
-        {rest.map((p) => (
-          <article key={p.title} className="flex flex-col bg-surface px-5 py-8 sm:px-8">
-            <h3 className="font-medium">{p.title}</h3>
-            <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{p.summary}</p>
-            {p.detail ? <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{p.detail}</p> : null}
-            <p className={`${mono} mt-4 flex flex-wrap gap-x-3`}>
-              {p.stack.map((s) => (
-                <span key={s}>{s}</span>
+          {featured.tags.length > 0 && (
+            <p className={`${mono} mt-5 flex flex-wrap gap-x-3`}>
+              {featured.tags.slice(0, 6).map((t) => (
+                <span key={t}>{t}</span>
               ))}
             </p>
-            <div className="mt-auto pt-5">
-              <ExternalLinks links={p.links} />
-            </div>
-          </article>
-        ))}
-      </div>
+          )}
+          <div className="mt-6">
+            <ExternalLinks links={projectLinks(featured)} />
+          </div>
+        </div>
+        <Cover p={featured} sizes="(min-width: 768px) 700px, 100vw" priority />
+      </article>
 
-      {more.length > 0 && (
-        <div className="grid gap-px border-t bg-border md:grid-cols-3">
-          {more.map((p) => (
+      {rest.length > 0 && (
+        <div className="grid gap-px border-t bg-border md:grid-cols-2 xl:grid-cols-3">
+          {rest.map((p) => (
             <article key={p.id} className="flex flex-col bg-surface px-5 py-8 sm:px-8">
               {p.image_url ? (
-                <div className="relative mb-5 aspect-[16/10] overflow-hidden rounded-md border bg-muted">
-                  <Image src={p.image_url} alt={p.image_alt_text || p.title} fill sizes="(min-width: 768px) 340px, 100vw" className="object-cover" />
+                <div className="mb-5">
+                  <Cover p={p} sizes="(min-width: 1280px) 420px, (min-width: 768px) 50vw, 100vw" />
                 </div>
               ) : null}
               <h3 className="font-medium">{p.title}</h3>
-              <p className="mt-2 line-clamp-3 text-sm leading-relaxed text-muted-foreground">{p.description}</p>
+              <p className="mt-2 line-clamp-3 text-sm leading-relaxed text-muted-foreground">{paragraphs(p.description)[0]}</p>
               {p.tags.length > 0 && (
                 <p className={`${mono} mt-4 flex flex-wrap gap-x-3`}>
                   {p.tags.slice(0, 4).map((t) => (
@@ -163,12 +152,7 @@ export function Projects({ fromDb }: { fromDb: ProjectSummary[] }) {
                 </p>
               )}
               <div className="mt-auto pt-5">
-                <ExternalLinks
-                  links={[
-                    ...(p.demo_link ? [{ label: "Live", href: p.demo_link }] : []),
-                    ...(p.github_link ? [{ label: "Source", href: p.github_link }] : []),
-                  ]}
-                />
+                <ExternalLinks links={projectLinks(p)} />
               </div>
             </article>
           ))}
