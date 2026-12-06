@@ -296,7 +296,7 @@
 }
 @media (min-width: 1024px) {
   .landscape-mask {
-    -webkit-mask-image: linear-gradient(to right, transparent, #000 42%);
-    mask-image: linear-gradient(to right, transparent, #000 42%);
+    -webkit-mask-image: linear-gradient(to right, transparent 4%, #000 58%);
+    mask-image: linear-gradient(to right, transparent 4%, #000 58%);
   }
 }

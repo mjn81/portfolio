@@ -44,30 +44,30 @@ const PALETTES: Record<Theme, Palette> = {
   dark: {
     top: [0.004, 0.005, 0.008],
     horizon: [0.02, 0.03, 0.06],
-    glow: [0.1, 0.3, 0.8],
+    glow: [0.05, 0.12, 0.32],
     fog: [0.006, 0.008, 0.014],
     fogDensity: 0.035,
     terrain: [0.05, 0.055, 0.07],
-    line: [0.42, 0.52, 0.72],
-    rim: [0.55, 0.7, 1],
-    rimI: 0.9,
+    line: [0.24, 0.27, 0.34],
+    rim: [0.55, 0.62, 0.8],
+    rimI: 0.45,
     key: [1, 1, 1],
     keyI: 0.25,
     sky: [0.12, 0.15, 0.22],
     ground: [0.01, 0.01, 0.012],
     hemiI: 0.9,
-    agent: [0.92, 0.95, 1],
-    accent: [0.2, 0.57, 1],
+    agent: [0.62, 0.66, 0.74],
+    accent: [0.36, 0.52, 0.82],
     additive: true,
   },
   light: {
     top: [0.97, 0.975, 0.985],
     horizon: [0.86, 0.9, 0.96],
-    glow: [0.2, 0.42, 0.95],
+    glow: [0.5, 0.6, 0.85],
     fog: [0.975, 0.978, 0.985],
     fogDensity: 0.03,
     terrain: [0.88, 0.895, 0.92],
-    line: [0.22, 0.26, 0.35],
+    line: [0.5, 0.53, 0.6],
     rim: [1, 1, 1],
     rimI: 0.35,
     key: [1, 1, 1],
@@ -75,8 +75,8 @@ const PALETTES: Record<Theme, Palette> = {
     sky: [1, 1, 1],
     ground: [0.55, 0.58, 0.64],
     hemiI: 0.6,
-    agent: [0.08, 0.09, 0.12],
-    accent: [0, 0.3, 0.95],
+    agent: [0.32, 0.34, 0.4],
+    accent: [0.2, 0.38, 0.75],
     additive: false,
   },
 }
@@ -308,7 +308,7 @@ export default function HeroLandscape({ className }: { className?: string }) {
         fragmentShader: `varying vec4 vColor;
           void main(){ float d = length(gl_PointCoord - .5);
             float core = 1. - smoothstep(.13, .19, d);
-            float glow = exp(-d * d * 22.) * .55;
+            float glow = exp(-d * d * 22.) * .3;
             float a = (core + glow * (1. - core)) * vColor.a;
             if (a < .01) discard;
             gl_FragColor = vec4(pow(vColor.rgb, vec3(1. / 2.2)), a); }`,
@@ -382,8 +382,8 @@ export default function HeroLandscape({ className }: { className?: string }) {
         const ctx = haloCanvas.getContext("2d")!
         ctx.clearRect(0, 0, 128, 128)
         const grad = ctx.createRadialGradient(64, 64, 0, 64, 64, 64)
-        grad.addColorStop(0, `rgba(${r},${g},${b},${pal.additive ? 0.9 : 0.45})`)
-        grad.addColorStop(0.3, `rgba(${r},${g},${b},${pal.additive ? 0.35 : 0.16})`)
+        grad.addColorStop(0, `rgba(${r},${g},${b},${pal.additive ? 0.22 : 0.18})`)
+        grad.addColorStop(0.3, `rgba(${r},${g},${b},${pal.additive ? 0.07 : 0.06})`)
         grad.addColorStop(1, `rgba(${r},${g},${b},0)`)
         ctx.fillStyle = grad
         ctx.fillRect(0, 0, 128, 128)
@@ -492,10 +492,10 @@ export default function HeroLandscape({ className }: { className?: string }) {
         const rise = c < 0 ? 0 : Math.min(1, c / 0.9)
         beam.scale.y = Math.max(0.001, 1 - Math.pow(1 - rise, 3))
         beamU.uA.value =
-          c < 0 ? Math.max(0, beamU.uA.value - DT * 2) : Math.min(0.85, c * 1.5) * (c > 2.8 ? Math.max(0, 1 - (c - 2.8) / 0.8) : 1)
+          c < 0 ? Math.max(0, beamU.uA.value - DT * 2) : Math.min(0.14, c * 1.5) * (c > 2.8 ? Math.max(0, 1 - (c - 2.8) / 0.8) : 1)
         terrainU.uPulseR.value = c < 0 ? 0 : c * 4.5
-        terrainU.uPulseA.value = c < 0 ? 0 : Math.max(0, 1 - c / 3)
-        skyU.uBoost.value = c < 0 ? skyU.uBoost.value * 0.95 : Math.max(skyU.uBoost.value, (1 - c / 3.6) * 0.8)
+        terrainU.uPulseA.value = c < 0 ? 0 : Math.max(0, 1 - c / 3) * 0.45
+        skyU.uBoost.value = c < 0 ? skyU.uBoost.value * 0.95 : Math.max(skyU.uBoost.value, (1 - c / 3.6) * 0.3)
       }
 
       // ---------- Draw buffers ----------
@@ -510,12 +510,12 @@ export default function HeroLandscape({ className }: { className?: string }) {
           a.trail[2] = a.z
           a.count = Math.min(TRAIL, a.count + 1)
           const col = isBest ? pal.accent : pal.agent
-          const strength = (isBest ? 1 : 0.6) * fade
+          const strength = (isBest ? 0.75 : 0.4) * fade
           headPos[i * 3] = a.x
           headPos[i * 3 + 1] = a.y + 0.06
           headPos[i * 3 + 2] = a.z
           headCol.set([col[0], col[1], col[2], (isBest ? 1 : 0.9) * fade], i * 4)
-          headSize[i] = isBest ? 0.75 : 0.42
+          headSize[i] = isBest ? 0.6 : 0.42
           for (let k = 0; k < a.count - 1; k++) {
             trailPos.set(a.trail.subarray(k * 3, k * 3 + 6), seg * 6)
             const a0 = (1 - k / TRAIL) * strength
@@ -533,7 +533,7 @@ export default function HeroLandscape({ className }: { className?: string }) {
 
         const b = agents[best]
         halo.position.set(b.x, b.y + 0.08, b.z)
-        haloMat.opacity = fade
+        haloMat.opacity = fade * 0.6
         const pc = terrainU.uPulseC.value
         beam.position.set(pc.x, height(pc.x, pc.y), pc.y)
         terrainU.uBest.value.set(b.x, b.y, b.z)
@@ -652,16 +652,16 @@ export default function HeroLandscape({ className }: { className?: string }) {
     <div
       ref={host}
       aria-hidden
-      className={cn("opacity-0 transition-opacity duration-[1600ms] ease-out data-[ready]:opacity-100", className)}
+      className={cn("opacity-0 transition-opacity duration-[1600ms] ease-out data-[ready]:opacity-75", className)}
     >
       <div className="pointer-events-none absolute bottom-4 right-5 flex gap-5 font-mono text-[12px] text-muted-foreground sm:right-8">
         <span>
-          Step <span ref={stepEl} className="tabular-nums text-foreground">0000</span>
+          Step <span ref={stepEl} className="tabular-nums">0000</span>
         </span>
         <span>
-          Best loss <span ref={lossEl} className="tabular-nums text-foreground">0.000</span>
+          Best loss <span ref={lossEl} className="tabular-nums">0.000</span>
         </span>
-        <span ref={phaseEl} className="text-foreground data-[phase=converged]:text-primary">
+        <span ref={phaseEl}>
           Searching
         </span>
       </div>

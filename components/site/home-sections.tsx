@@ -101,6 +101,22 @@ function Cover({ p, sizes, priority }: { p: ProjectSummary; sizes: string; prior
   )
 }
 
+/**
+ * Fills the empty cells at the end of the 2-column (md) and 3-column (xl)
+ * project grid, so the grid's border-colored gap never shows as a blank tile.
+ */
+const FILL_MD = ["md:hidden", "md:block md:col-span-1"]
+const FILL_XL = ["xl:hidden", "xl:block xl:col-span-1", "xl:block xl:col-span-2"]
+
+function GridFiller({ count }: { count: number }) {
+  const md = (2 - (count % 2)) % 2
+  const xl = (3 - (count % 3)) % 3
+  if (md === 0 && xl === 0) return null
+  return (
+    <div aria-hidden className={`hidden bg-surface ${FILL_MD[md]} ${FILL_XL[xl]}`} />
+  )
+}
+
 export function Projects({ fromDb }: { fromDb: ProjectSummary[] }) {
   if (fromDb.length === 0) return null
   const featured = fromDb.find((p) => p.featured) ?? fromDb[0]
@@ -156,6 +172,7 @@ export function Projects({ fromDb }: { fromDb: ProjectSummary[] }) {
               </div>
             </article>
           ))}
+          <GridFiller count={rest.length} />
         </div>
       )}
     </Section>
