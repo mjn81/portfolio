@@ -293,8 +293,30 @@ export default function HeroLandscape({ className }: { className?: string }) {
       const headCol = new Float32Array(N_AGENTS * 4)
       const headGeo = new THREE.BufferGeometry()
       headGeo.setAttribute("position", new THREE.BufferAttribute(headPos, 3))
-      headGeo.setAttribute("color", new THREE.BufferAttribute(headCol, 4))
-      const headMat = new THREE.PointsMaterial({ size: 0.24, vertexColors: true, transparent: true, depthWrite: false })
+      const headSize = new Float32Array(N_AGENTS)
+      headGeo.setAttribute("aColor", new THREE.BufferAttribute(headCol, 4))
+      headGeo.setAttribute("aSize", new THREE.BufferAttribute(headSize, 1))
+      // Round dots with a soft glow, sized in world units so they shrink with distance.
+      const headU = { uScale: { value: 1 } }
+      const headMat = new THREE.ShaderMaterial({
+        uniforms: headU,
+        transparent: true,
+        depthWrite: false,
+        vertexShader: `attribute vec4 aColor; attribute float aSize; uniform float uScale; varying vec4 vColor;
+          void main(){ vColor = aColor; vec4 mv = modelViewMatrix * vec4(position, 1.);
+            gl_PointSize = aSize * uScale / -mv.z; gl_Position = projectionMatrix * mv; }`,
+        fragmentShader: `varying vec4 vColor;
+          void main(){ float d = length(gl_PointCoord - .5);
+            float core = 1. - smoothstep(.13, .19, d);
+            float glow = exp(-d * d * 22.) * .55;
+            float a = (core + glow * (1. - core)) * vColor.a;
+            if (a < .01) discard;
+            gl_FragColor = vec4(pow(vColor.rgb, vec3(1. / 2.2)), a); }`,
+      })
+      const setPointScale = () => {
+        headU.uScale.value = renderer.domElement.height / (2 * Math.tan((camera.fov * Math.PI) / 360))
+      }
+      setPointScale()
       world.add(new THREE.Points(headGeo, headMat))
 
       const SEG = N_AGENTS * (TRAIL - 1)
@@ -492,7 +514,8 @@ export default function HeroLandscape({ className }: { className?: string }) {
           headPos[i * 3] = a.x
           headPos[i * 3 + 1] = a.y + 0.06
           headPos[i * 3 + 2] = a.z
-          headCol.set([col[0], col[1], col[2], (isBest ? 1 : 0.85) * fade], i * 4)
+          headCol.set([col[0], col[1], col[2], (isBest ? 1 : 0.9) * fade], i * 4)
+          headSize[i] = isBest ? 0.75 : 0.42
           for (let k = 0; k < a.count - 1; k++) {
             trailPos.set(a.trail.subarray(k * 3, k * 3 + 6), seg * 6)
             const a0 = (1 - k / TRAIL) * strength
@@ -502,7 +525,8 @@ export default function HeroLandscape({ className }: { className?: string }) {
           }
         }
         headGeo.attributes.position.needsUpdate = true
-        headGeo.attributes.color.needsUpdate = true
+        headGeo.attributes.aColor.needsUpdate = true
+        headGeo.attributes.aSize.needsUpdate = true
         trailGeo.setDrawRange(0, seg * 2)
         trailGeo.attributes.position.needsUpdate = true
         trailGeo.attributes.color.needsUpdate = true
@@ -598,6 +622,7 @@ export default function HeroLandscape({ className }: { className?: string }) {
         renderer.setSize(w, h)
         camera.aspect = w / h
         camera.updateProjectionMatrix()
+        setPointScale()
         if (still) renderer.render(scene, camera)
       })
       ro.observe(el)

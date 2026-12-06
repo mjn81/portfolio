@@ -1,0 +1,9 @@
+# Packages allowed to run install scripts (pnpm 10 uses onlyBuiltDependencies, pnpm 11 uses allowBuilds).
+onlyBuiltDependencies:
+  - "@vercel/speed-insights"
+  - protobufjs
+  - sharp
+allowBuilds:
+  "@vercel/speed-insights": true
+  protobufjs: true
+  sharp: true
