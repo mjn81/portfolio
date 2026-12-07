@@ -17,7 +17,15 @@ export function ContactBackground() {
   return (
     <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden">
       <BackgroundCubesGrid {...colors} cellSize={120} />
-      <div className="absolute inset-0 backdrop-blur-[4px]" style={{ backgroundColor: "hsl(var(--surface) / 0.25)" }} />
+      <div
+        className="absolute inset-0 backdrop-blur-[4px]"
+        style={{
+          // Even tint so the cubes stay a texture, a little heavier at the
+          // edges so the section blends into the page above and below.
+          background:
+            "radial-gradient(120% 90% at 50% 50%, hsl(var(--surface) / 0.5) 0%, hsl(var(--surface) / 0.75) 100%)",
+        }}
+      />
     </div>
   )
 }

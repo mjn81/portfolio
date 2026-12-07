@@ -250,13 +250,13 @@ export function Contact() {
           Tell me what you&apos;re building. I&apos;ll tell you how I&apos;d approach it.
         </p>
         <div className="mt-8 flex flex-wrap gap-3">
-          <a href={`mailto:${PROFILE.email}`} className="inline-flex h-11 items-center rounded-md border px-5 text-sm font-medium transition-colors hover:bg-muted">
+          <a href={`mailto:${PROFILE.email}`} className="inline-flex h-11 items-center rounded-md border bg-surface px-5 text-sm font-medium shadow-sm transition-colors hover:bg-muted">
             {PROFILE.email}
           </a>
-          <a href={PROFILE.github} target="_blank" rel="noopener noreferrer" className="inline-flex h-11 items-center rounded-md border px-5 text-sm font-medium transition-colors hover:bg-muted">
+          <a href={PROFILE.github} target="_blank" rel="noopener noreferrer" className="inline-flex h-11 items-center rounded-md border bg-surface px-5 text-sm font-medium shadow-sm transition-colors hover:bg-muted">
             GitHub
           </a>
-          <a href={PROFILE.linkedin} target="_blank" rel="noopener noreferrer" className="inline-flex h-11 items-center rounded-md border px-5 text-sm font-medium transition-colors hover:bg-muted">
+          <a href={PROFILE.linkedin} target="_blank" rel="noopener noreferrer" className="inline-flex h-11 items-center rounded-md border bg-surface px-5 text-sm font-medium shadow-sm transition-colors hover:bg-muted">
             LinkedIn
           </a>
         </div>
