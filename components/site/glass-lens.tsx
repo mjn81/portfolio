@@ -30,9 +30,9 @@ export function GlassLens({ children }: { children: ReactNode }) {
       <LiquidGlass
         aria-hidden
         radius={SIZE / 2}
-        bevelDepth={72}
+        bevelDepth={38}
         scale={64}
-        aberration={7}
+        aberration={1}
         frost={0}
         tint={0.02}
         className="pointer-events-none absolute left-0 top-0 z-30 transition-[opacity,scale] duration-500 ease-[cubic-bezier(0.34,1.56,0.64,1)]"

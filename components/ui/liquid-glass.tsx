@@ -136,7 +136,7 @@ export function LiquidGlass({
       : mode === "simple"
         ? "blur(20px) saturate(1.4)"
         : filter
-          ? `url(#${filter.id}) blur(0.5px) saturate(1.85) brightness(1.02)`
+          ? `url(#${filter.id})${frost > 0 ? " blur(0.5px)" : ""} saturate(1.85) brightness(1.02)`
           : "blur(10px) saturate(1.6) brightness(1.04)";
 
   return (
