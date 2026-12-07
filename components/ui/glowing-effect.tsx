@@ -10,6 +10,8 @@ interface GlowingEffectProps {
   proximity?: number;
   spread?: number;
   variant?: "default" | "white";
+  /** Single glow color (any CSS color). Overrides the variant gradient when set. */
+  color?: string;
   glow?: boolean;
   className?: string;
   disabled?: boolean;
@@ -23,6 +25,7 @@ const GlowingEffect = memo(
     proximity = 0,
     spread = 20,
     variant = "default",
+    color,
     glow = false,
     className,
     movementDuration = 2,
@@ -137,8 +140,15 @@ const GlowingEffect = memo(
               "--active": "0",
               "--glowingeffect-border-width": `${borderWidth}px`,
               "--repeating-conic-gradient-times": "5",
-              "--gradient":
-                variant === "white"
+              "--gradient": color
+                ? `radial-gradient(circle, ${color} 10%, transparent 20%),
+                repeating-conic-gradient(
+                  from 236.84deg at 50% 50%,
+                  ${color} 0%,
+                  color-mix(in srgb, ${color} 55%, white) calc(50% / var(--repeating-conic-gradient-times)),
+                  ${color} calc(100% / var(--repeating-conic-gradient-times))
+                )`
+                : variant === "white"
                   ? `repeating-conic-gradient(
                   from 236.84deg at 50% 50%,
                   var(--black),

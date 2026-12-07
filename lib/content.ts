@@ -114,17 +114,44 @@ export const getPostBySlug = cache(async (slug: string): Promise<PostDetail | nu
   }
 })
 
+/**
+ * Local previews without database keys can read projects from a deployed
+ * copy of the site instead: set LOCAL_CONTENT_FROM (e.g. in .claude/launch.json).
+ * Ignored on Vercel.
+ */
+async function projectsFromDeployedSite(): Promise<any[]> {
+  const origin = process.env.LOCAL_CONTENT_FROM
+  if (!origin) return []
+  try {
+    const res = await fetch(`${origin}/api/projects`, { cache: "no-store" })
+    if (!res.ok) return []
+    const rows: any[] = await res.json()
+    return rows
+      .filter((p) => p.status === "published")
+      .sort((a, b) => (b.sort_order ?? -Infinity) - (a.sort_order ?? -Infinity))
+  } catch {
+    return []
+  }
+}
+
 export async function getPublishedProjects(): Promise<ProjectSummary[]> {
   const sb = db()
-  if (!sb) return []
-  const { data, error } = await sb
-    .from("projects")
-    .select("*")
-    .eq("status", "published")
-    .order("sort_order", { ascending: false, nullsFirst: false })
-  if (error) {
-    console.error("getPublishedProjects:", error.message)
+  let data: any[] | null = null
+  if (process.env.LOCAL_CONTENT_FROM && !process.env.VERCEL) {
+    data = await projectsFromDeployedSite()
+  } else if (!sb) {
     return []
+  } else {
+    const res = await sb
+      .from("projects")
+      .select("*")
+      .eq("status", "published")
+      .order("sort_order", { ascending: false, nullsFirst: false })
+    if (res.error) {
+      console.error("getPublishedProjects:", res.error.message)
+      return []
+    }
+    data = res.data
   }
   return (data ?? []).map((p: any) => ({
     id: p.id,
