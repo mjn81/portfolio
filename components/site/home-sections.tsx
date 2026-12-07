@@ -3,7 +3,7 @@ import Image from "next/image"
 import { Section, SectionTitle } from "@/components/site/frame"
 import ContactForm from "@/components/site/contact-form"
 import { ProjectGlowCard } from "@/components/site/project-glow-card"
-import { Lens } from "@/components/ui/lens"
+import { GlassLens } from "@/components/site/glass-lens"
 import { ACADEMIC, EXPERIENCE, PROFILE, STACK } from "@/data/profile"
 import { formatDate, type PostSummary, type ProjectSummary } from "@/lib/content"
 
@@ -94,16 +94,16 @@ const projectLinks = (p: ProjectSummary) => [
   ...(p.github_link ? [{ label: "Source", href: p.github_link }] : []),
 ]
 
-/** Hovering a cover magnifies it (Aceternity Lens), so its small UI text is readable. */
+/** Hovering a cover magnifies it under a glass loupe, so its small UI text is readable. */
 function Cover({ p, sizes, priority }: { p: ProjectSummary; sizes: string; priority?: boolean }) {
   if (!p.image_url) return null
   return (
     <div className="overflow-hidden rounded-md border bg-muted">
-      <Lens zoomFactor={2} lensSize={220}>
+      <GlassLens>
         <div className="relative aspect-[16/10]">
           <Image src={p.image_url} alt={p.image_alt_text || p.title} fill quality={90} sizes={sizes} priority={priority} className="object-cover" />
         </div>
-      </Lens>
+      </GlassLens>
     </div>
   )
 }
