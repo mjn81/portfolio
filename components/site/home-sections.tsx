@@ -2,6 +2,7 @@ import Link from "next/link"
 import Image from "next/image"
 import { Section, SectionTitle } from "@/components/site/frame"
 import ContactForm from "@/components/site/contact-form"
+import { GlowingEffect } from "@/components/ui/glowing-effect"
 import { ACADEMIC, EXPERIENCE, PROFILE, STACK } from "@/data/profile"
 import { formatDate, type PostSummary, type ProjectSummary } from "@/lib/content"
 
@@ -128,7 +129,8 @@ export function Projects({ fromDb }: { fromDb: ProjectSummary[] }) {
         <SectionTitle id="projects-title">Selected projects</SectionTitle>
       </div>
 
-      <article className="grid items-center gap-10 border-t px-5 py-10 sm:px-8 md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
+      <article className="relative grid items-center gap-10 border-t px-5 py-10 sm:px-8 md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
+        <GlowingEffect spread={40} glow disabled={false} proximity={64} inactiveZone={0.01} borderWidth={1} />
         <div>
           <p className="text-[13px] text-muted-foreground">Featured</p>
           <h3 className="mt-2 text-2xl font-semibold tracking-[-0.03em]">{featured.title}</h3>
@@ -152,7 +154,8 @@ export function Projects({ fromDb }: { fromDb: ProjectSummary[] }) {
       {rest.length > 0 && (
         <div className="grid gap-px border-t bg-border md:grid-cols-2 xl:grid-cols-3">
           {rest.map((p) => (
-            <article key={p.id} className="flex flex-col bg-surface px-5 py-8 sm:px-8">
+            <article key={p.id} className="relative flex flex-col bg-surface px-5 py-8 sm:px-8">
+              <GlowingEffect spread={40} glow disabled={false} proximity={64} inactiveZone={0.01} borderWidth={1} />
               {p.image_url ? (
                 <div className="mb-5">
                   <Cover p={p} sizes="(min-width: 1760px) 590px, (min-width: 1280px) 34vw, (min-width: 768px) 50vw, 100vw" />

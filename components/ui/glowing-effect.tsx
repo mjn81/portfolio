@@ -1,125 +1,190 @@
-"use client"
+"use client";
 
-import React, { useRef, useEffect } from "react"
-import { motion, useMotionTemplate, useMotionValue } from "framer-motion"
-import { cn } from "@/lib/utils"
+import { memo, useCallback, useEffect, useRef } from "react";
+import { cn } from "@/lib/utils";
+import { animate } from "motion/react";
 
 interface GlowingEffectProps {
-  children: React.ReactNode
-  className?: string
-  glowClassName?: string
-  disabled?: boolean
-  glow?: boolean
-  variant?: "default" | "white"
-  spread?: number
-  blur?: number
-  borderWidth?: number
+  blur?: number;
+  inactiveZone?: number;
+  proximity?: number;
+  spread?: number;
+  variant?: "default" | "white";
+  glow?: boolean;
+  className?: string;
+  disabled?: boolean;
+  movementDuration?: number;
+  borderWidth?: number;
 }
+const GlowingEffect = memo(
+  ({
+    blur = 0,
+    inactiveZone = 0.7,
+    proximity = 0,
+    spread = 20,
+    variant = "default",
+    glow = false,
+    className,
+    movementDuration = 2,
+    borderWidth = 1,
+    disabled = true,
+  }: GlowingEffectProps) => {
+    const containerRef = useRef<HTMLDivElement>(null);
+    const lastPosition = useRef({ x: 0, y: 0 });
+    const animationFrameRef = useRef<number>(0);
 
-export const GlowingEffect = ({
-  children,
-  className,
-  glowClassName,
-  disabled = false,
-  glow = true,
-  variant = "white",
-  spread = 120,
-  blur = 24,
-  borderWidth = 1.5,
-}: GlowingEffectProps) => {
-  const containerRef = useRef<HTMLDivElement>(null)
-  const mouseX = useMotionValue(-2000)
-  const mouseY = useMotionValue(-2000)
+    const handleMove = useCallback(
+      (e?: MouseEvent | { x: number; y: number }) => {
+        if (!containerRef.current) return;
 
-  // Global mousemove listener — works even when cursor is between cards
-  useEffect(() => {
-    if (disabled) return
+        if (animationFrameRef.current) {
+          cancelAnimationFrame(animationFrameRef.current);
+        }
 
-    const handleGlobalMouseMove = (e: MouseEvent) => {
-      if (!containerRef.current) return
-      const rect = containerRef.current.getBoundingClientRect()
-      // Position relative to this card
-      mouseX.set(e.clientX - rect.left)
-      mouseY.set(e.clientY - rect.top)
-    }
+        animationFrameRef.current = requestAnimationFrame(() => {
+          const element = containerRef.current;
+          if (!element) return;
 
-    const handleGlobalMouseLeave = () => {
-      mouseX.set(-2000)
-      mouseY.set(-2000)
-    }
+          const { left, top, width, height } = element.getBoundingClientRect();
+          const mouseX = e?.x ?? lastPosition.current.x;
+          const mouseY = e?.y ?? lastPosition.current.y;
 
-    window.addEventListener("mousemove", handleGlobalMouseMove)
-    document.addEventListener("mouseleave", handleGlobalMouseLeave)
+          if (e) {
+            lastPosition.current = { x: mouseX, y: mouseY };
+          }
 
-    return () => {
-      window.removeEventListener("mousemove", handleGlobalMouseMove)
-      document.removeEventListener("mouseleave", handleGlobalMouseLeave)
-    }
-  }, [disabled, mouseX, mouseY])
+          const center = [left + width * 0.5, top + height * 0.5];
+          const distanceFromCenter = Math.hypot(
+            mouseX - center[0],
+            mouseY - center[1]
+          );
+          const inactiveRadius = 0.5 * Math.min(width, height) * inactiveZone;
 
-  // Glow colors — distance-based intensity via radial gradient
-  const glowColor = variant === "white"
-    ? "rgba(255, 255, 255, 0.12)"
-    : "rgba(59, 130, 246, 0.12)"
+          if (distanceFromCenter < inactiveRadius) {
+            element.style.setProperty("--active", "0");
+            return;
+          }
 
-  // Active glowing border color (when cursor is close)
-  const activeBorderColor = variant === "white"
-    ? "rgba(255, 255, 255, 0.45)"
-    : "rgba(59, 130, 246, 0.45)"
+          const isActive =
+            mouseX > left - proximity &&
+            mouseX < left + width + proximity &&
+            mouseY > top - proximity &&
+            mouseY < top + height + proximity;
 
-  // Base faint border color (when cursor is far away)
-  const baseBorderColor = variant === "white"
-    ? "rgba(255, 255, 255, 0.1)"
-    : "rgba(59, 130, 246, 0.1)"
+          element.style.setProperty("--active", isActive ? "1" : "0");
 
-  // Card background color
-  const cardBgColor = "rgba(10, 10, 10, 0.92)"
+          if (!isActive) return;
 
-  const background = useMotionTemplate`radial-gradient(
-    ${spread}px circle at ${mouseX}px ${mouseY}px,
-    ${glowColor},
-    transparent 80%
-  )`
+          const currentAngle =
+            parseFloat(element.style.getPropertyValue("--start")) || 0;
+          let targetAngle =
+            (180 * Math.atan2(mouseY - center[1], mouseX - center[0])) /
+              Math.PI +
+            90;
 
-  // Beautiful, mathematically perfect border gradient: active glowing color near cursor, base border color elsewhere
-  const borderBackground = useMotionTemplate`radial-gradient(
-    ${spread * 1.2}px circle at ${mouseX}px ${mouseY}px,
-    ${activeBorderColor},
-    ${baseBorderColor} 80%
-  )`
+          const angleDiff = ((targetAngle - currentAngle + 180) % 360) - 180;
+          const newAngle = currentAngle + angleDiff;
 
-  return (
-    <motion.div
-      ref={containerRef}
-      className={cn(
-        "relative rounded-xl p-[1px] overflow-hidden transition-all duration-300",
-        className
-      )}
-      style={{
-        background: glow && !disabled ? borderBackground : baseBorderColor,
-      }}
-    >
-      {/* Background glow bloom behind card */}
-      {glow && !disabled && (
-        <motion.div
+          animate(currentAngle, newAngle, {
+            duration: movementDuration,
+            ease: [0.16, 1, 0.3, 1],
+            onUpdate: (value) => {
+              element.style.setProperty("--start", String(value));
+            },
+          });
+        });
+      },
+      [inactiveZone, proximity, movementDuration]
+    );
+
+    useEffect(() => {
+      if (disabled) return;
+
+      const handleScroll = () => handleMove();
+      const handlePointerMove = (e: PointerEvent) => handleMove(e);
+
+      window.addEventListener("scroll", handleScroll, { passive: true });
+      document.body.addEventListener("pointermove", handlePointerMove, {
+        passive: true,
+      });
+
+      return () => {
+        if (animationFrameRef.current) {
+          cancelAnimationFrame(animationFrameRef.current);
+        }
+        window.removeEventListener("scroll", handleScroll);
+        document.body.removeEventListener("pointermove", handlePointerMove);
+      };
+    }, [handleMove, disabled]);
+
+    return (
+      <>
+        <div
           className={cn(
-            "absolute inset-0 pointer-events-none z-0 opacity-100 transition-opacity duration-300",
-            glowClassName
+            "pointer-events-none absolute -inset-px hidden rounded-[inherit] border opacity-0 transition-opacity",
+            glow && "opacity-100",
+            variant === "white" && "border-white",
+            disabled && "!block"
           )}
-          style={{
-            background,
-            filter: `blur(${blur}px)`,
-          }}
         />
-      )}
+        <div
+          ref={containerRef}
+          style={
+            {
+              "--blur": `${blur}px`,
+              "--spread": spread,
+              "--start": "0",
+              "--active": "0",
+              "--glowingeffect-border-width": `${borderWidth}px`,
+              "--repeating-conic-gradient-times": "5",
+              "--gradient":
+                variant === "white"
+                  ? `repeating-conic-gradient(
+                  from 236.84deg at 50% 50%,
+                  var(--black),
+                  var(--black) calc(25% / var(--repeating-conic-gradient-times))
+                )`
+                  : `radial-gradient(circle, #dd7bbb 10%, #dd7bbb00 20%),
+                radial-gradient(circle at 40% 40%, #d79f1e 5%, #d79f1e00 15%),
+                radial-gradient(circle at 60% 60%, #5a922c 10%, #5a922c00 20%), 
+                radial-gradient(circle at 40% 60%, #4c7894 10%, #4c789400 20%),
+                repeating-conic-gradient(
+                  from 236.84deg at 50% 50%,
+                  #dd7bbb 0%,
+                  #d79f1e calc(25% / var(--repeating-conic-gradient-times)),
+                  #5a922c calc(50% / var(--repeating-conic-gradient-times)), 
+                  #4c7894 calc(75% / var(--repeating-conic-gradient-times)),
+                  #dd7bbb calc(100% / var(--repeating-conic-gradient-times))
+                )`,
+            } as React.CSSProperties
+          }
+          className={cn(
+            "pointer-events-none absolute inset-0 rounded-[inherit] opacity-100 transition-opacity",
+            glow && "opacity-100",
+            blur > 0 && "blur-[var(--blur)] ",
+            className,
+            disabled && "!hidden"
+          )}
+        >
+          <div
+            className={cn(
+              "glow",
+              "rounded-[inherit]",
+              'after:content-[""] after:rounded-[inherit] after:absolute after:inset-[calc(-1*var(--glowingeffect-border-width))]',
+              "after:[border:var(--glowingeffect-border-width)_solid_transparent]",
+              "after:[background:var(--gradient)] after:[background-attachment:fixed]",
+              "after:opacity-[var(--active)] after:transition-opacity after:duration-300",
+              "after:[mask-clip:padding-box,border-box]",
+              "after:[mask-composite:intersect]",
+              "after:[mask-image:linear-gradient(#0000,#0000),conic-gradient(from_calc((var(--start)-var(--spread))*1deg),#00000000_0deg,#fff,#00000000_calc(var(--spread)*2deg))]"
+            )}
+          />
+        </div>
+      </>
+    );
+  }
+);
 
-      {/* Content wrapper with card background — offsets padding by exactly 1px for a seamless, sharp border */}
-      <div 
-        className="relative z-20 w-full h-full rounded-[11px] overflow-hidden"
-        style={{ backgroundColor: cardBgColor }}
-      >
-        {children}
-      </div>
-    </motion.div>
-  )
-}
+GlowingEffect.displayName = "GlowingEffect";
+
+export { GlowingEffect };
