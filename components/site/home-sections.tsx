@@ -96,7 +96,7 @@ function Cover({ p, sizes, priority }: { p: ProjectSummary; sizes: string; prior
   if (!p.image_url) return null
   return (
     <div className="relative aspect-[16/10] overflow-hidden rounded-md border bg-muted">
-      <Image src={p.image_url} alt={p.image_alt_text || p.title} fill sizes={sizes} priority={priority} className="object-cover" />
+      <Image src={p.image_url} alt={p.image_alt_text || p.title} fill quality={90} sizes={sizes} priority={priority} className="object-cover" />
     </div>
   )
 }
@@ -146,7 +146,7 @@ export function Projects({ fromDb }: { fromDb: ProjectSummary[] }) {
             <ExternalLinks links={projectLinks(featured)} />
           </div>
         </div>
-        <Cover p={featured} sizes="(min-width: 768px) 700px, 100vw" priority />
+        <Cover p={featured} sizes="(min-width: 1760px) 960px, (min-width: 768px) 56vw, 100vw" priority />
       </article>
 
       {rest.length > 0 && (
@@ -155,7 +155,7 @@ export function Projects({ fromDb }: { fromDb: ProjectSummary[] }) {
             <article key={p.id} className="flex flex-col bg-surface px-5 py-8 sm:px-8">
               {p.image_url ? (
                 <div className="mb-5">
-                  <Cover p={p} sizes="(min-width: 1280px) 420px, (min-width: 768px) 50vw, 100vw" />
+                  <Cover p={p} sizes="(min-width: 1760px) 590px, (min-width: 1280px) 34vw, (min-width: 768px) 50vw, 100vw" />
                 </div>
               ) : null}
               <h3 className="font-medium">{p.title}</h3>
