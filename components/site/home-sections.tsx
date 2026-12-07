@@ -4,6 +4,7 @@ import { Section, SectionTitle } from "@/components/site/frame"
 import ContactForm from "@/components/site/contact-form"
 import { ProjectGlowCard } from "@/components/site/project-glow-card"
 import { GlassLens } from "@/components/site/glass-lens"
+import { ContactBackground } from "@/components/site/contact-background"
 import { ACADEMIC, EXPERIENCE, PROFILE, STACK } from "@/data/profile"
 import { formatDate, type PostSummary, type ProjectSummary } from "@/lib/content"
 
@@ -239,8 +240,9 @@ export function Academic() {
 
 export function Contact() {
   return (
-    <Section id="contact" aria-labelledby="contact-title" className="grid gap-12 px-5 py-20 sm:px-8 md:grid-cols-2">
-      <div>
+    <Section id="contact" aria-labelledby="contact-title" className="grid gap-12 overflow-hidden px-5 py-20 sm:px-8 md:grid-cols-2">
+      <ContactBackground />
+      <div className="relative">
         <h2 id="contact-title" className="text-[clamp(36px,5vw,56px)] font-semibold leading-none tracking-[-0.05em]">
           Have a hard problem?
         </h2>
@@ -259,7 +261,9 @@ export function Contact() {
           </a>
         </div>
       </div>
-      <ContactForm />
+      <div className="relative">
+        <ContactForm />
+      </div>
     </Section>
   )
 }
