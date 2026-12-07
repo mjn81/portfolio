@@ -3,6 +3,7 @@ import Image from "next/image"
 import { Section, SectionTitle } from "@/components/site/frame"
 import ContactForm from "@/components/site/contact-form"
 import { ProjectGlowCard } from "@/components/site/project-glow-card"
+import { Lens } from "@/components/ui/lens"
 import { ACADEMIC, EXPERIENCE, PROFILE, STACK } from "@/data/profile"
 import { formatDate, type PostSummary, type ProjectSummary } from "@/lib/content"
 
@@ -93,11 +94,16 @@ const projectLinks = (p: ProjectSummary) => [
   ...(p.github_link ? [{ label: "Source", href: p.github_link }] : []),
 ]
 
+/** Hovering a cover magnifies it (Aceternity Lens), so its small UI text is readable. */
 function Cover({ p, sizes, priority }: { p: ProjectSummary; sizes: string; priority?: boolean }) {
   if (!p.image_url) return null
   return (
-    <div className="relative aspect-[16/10] overflow-hidden rounded-md border bg-muted">
-      <Image src={p.image_url} alt={p.image_alt_text || p.title} fill quality={90} sizes={sizes} priority={priority} className="object-cover" />
+    <div className="overflow-hidden rounded-md border bg-muted">
+      <Lens zoomFactor={2} lensSize={220}>
+        <div className="relative aspect-[16/10]">
+          <Image src={p.image_url} alt={p.image_alt_text || p.title} fill quality={90} sizes={sizes} priority={priority} className="object-cover" />
+        </div>
+      </Lens>
     </div>
   )
 }
@@ -147,7 +153,7 @@ export function Projects({ fromDb }: { fromDb: ProjectSummary[] }) {
             <ExternalLinks links={projectLinks(featured)} />
           </div>
         </div>
-        <Cover p={featured} sizes="(min-width: 1760px) 960px, (min-width: 768px) 56vw, 100vw" priority />
+        <Cover p={featured} sizes="(min-width: 1760px) 1920px, (min-width: 768px) 112vw, 200vw" priority />
       </ProjectGlowCard>
 
       {rest.length > 0 && (
@@ -156,7 +162,7 @@ export function Projects({ fromDb }: { fromDb: ProjectSummary[] }) {
             <ProjectGlowCard key={p.id} className="relative flex flex-col bg-surface px-5 py-8 sm:px-8">
               {p.image_url ? (
                 <div className="mb-5">
-                  <Cover p={p} sizes="(min-width: 1760px) 590px, (min-width: 1280px) 34vw, (min-width: 768px) 50vw, 100vw" />
+                  <Cover p={p} sizes="(min-width: 1760px) 1180px, (min-width: 1280px) 68vw, (min-width: 768px) 100vw, 200vw" />
                 </div>
               ) : null}
               <h3 className="font-medium">{p.title}</h3>
