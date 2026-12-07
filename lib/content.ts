@@ -38,6 +38,7 @@ export interface PostDetail extends PostSummary {
   og_description: string | null
   seo_keywords: string | null
   seo_canonical_url: string | null
+  updated_at: string | null
   author: { name: string | null; avatar: string | null; role: string | null } | null
 }
 
@@ -84,6 +85,24 @@ export async function getPublishedPosts(limit = 50): Promise<PostSummary[]> {
   return (data ?? []).map(toSummary)
 }
 
+/** Slugs and dates of every published post, for the sitemap and the feed. */
+export async function getPostsForIndex(): Promise<(PostSummary & { updated_at: string | null })[]> {
+  const sb = db()
+  if (!sb) return []
+  // "*" so a missing updated_at column cannot fail the query.
+  const { data, error } = await sb
+    .from("posts")
+    .select("*, post_tags ( tags ( name ) )")
+    .eq("status", "published")
+    .order("published_at", { ascending: false })
+    .limit(1000)
+  if (error) {
+    console.error("getPostsForIndex:", error.message)
+    return []
+  }
+  return (data ?? []).map((row: any) => ({ ...toSummary(row), updated_at: row.updated_at ?? null }))
+}
+
 export const getPostBySlug = cache(async (slug: string): Promise<PostDetail | null> => {
   const sb = db()
   if (!sb) return null
@@ -110,6 +129,7 @@ export const getPostBySlug = cache(async (slug: string): Promise<PostDetail | nu
     og_description: data.og_description ?? null,
     seo_keywords: data.seo_keywords ?? null,
     seo_canonical_url: data.seo_canonical_url ?? null,
+    updated_at: data.updated_at ?? null,
     author: data.author ?? null,
   }
 })

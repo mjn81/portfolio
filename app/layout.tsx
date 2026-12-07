@@ -1,5 +1,5 @@
 import type React from "react"
-import type { Metadata } from "next"
+import type { Metadata, Viewport } from "next"
 import { Geist, Geist_Mono } from "next/font/google"
 import "./globals.css"
 import { ThemeProvider, themeInitScript } from "@/components/theme-provider"
@@ -7,6 +7,7 @@ import { Toaster } from "@/components/ui/toaster"
 import { CookieConsent } from "@/components/cookie-consent"
 import { SpeedInsights } from "@vercel/speed-insights/next"
 import { Analytics } from '@vercel/analytics/next'
+import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/lib/seo"
 
 const geist = Geist({
   subsets: ["latin"],
@@ -20,8 +21,15 @@ const geistMono = Geist_Mono({
   display: "swap",
 })
 
-const description =
-  "Mohammad Javad Najafi, full-stack software and AI engineer. Go and Node.js backends, React frontends, native apps, and the AI inside them."
+const description = SITE_DESCRIPTION
+
+export const viewport: Viewport = {
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#fafafa" },
+    { media: "(prefers-color-scheme: dark)", color: "#000000" },
+  ],
+  colorScheme: "light dark",
+}
 
 export const metadata: Metadata = {
   title: {
@@ -29,7 +37,13 @@ export const metadata: Metadata = {
     default: 'Mohammad Javad Najafi | Full-Stack Software & AI Engineer',
   },
   description,
-  metadataBase: new URL(process.env.NEXT_PUBLIC_BASE_URL || 'https://mnajafi.com'),
+  metadataBase: new URL(SITE_URL),
+  applicationName: SITE_NAME,
+  authors: [{ name: SITE_NAME, url: SITE_URL }],
+  creator: SITE_NAME,
+  publisher: SITE_NAME,
+  category: 'technology',
+  formatDetection: { email: false, address: false, telephone: false },
   keywords: [
     'Mohammad Javad Najafi', 'Software Engineer', 'AI Engineer', 'Portfolio',
     'Machine Learning', 'Full Stack', 'Go', 'React', 'Next.js', 'TypeScript',
@@ -53,6 +67,7 @@ export const metadata: Metadata = {
   },
   alternates: {
     canonical: '/',
+    types: { 'application/rss+xml': [{ url: '/blog/feed.xml', title: 'Writing | Mohammad Javad Najafi' }] },
   },
   twitter: {
     card: 'summary_large_image',

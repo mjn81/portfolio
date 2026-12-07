@@ -3,6 +3,8 @@ import { notFound } from "next/navigation"
 import ArticleView from "@/components/site/article-view"
 import { PROFILE } from "@/data/profile"
 import { getPostBySlug, getPublishedPosts } from "@/lib/content"
+import { JsonLd } from "@/components/seo/json-ld"
+import { OG_IMAGE, SITE_NAME, SITE_URL, postDescription, postJsonLd } from "@/lib/seo"
 
 export const revalidate = 300
 
@@ -11,27 +13,39 @@ type Props = { params: Promise<{ slug: string }> }
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params
   const post = await getPostBySlug(slug)
-  if (!post) return { title: "Post not found" }
+  if (!post) return { title: "Post not found", robots: { index: false, follow: true } }
 
   const title = post.meta_title || post.title
-  const description = post.meta_description || post.excerpt || undefined
-  const image = post.og_image_url || post.image
+  const description = postDescription(post)
+  const image = post.og_image_url || post.image || OG_IMAGE
+  const author = post.author?.name || PROFILE.name
+  const keywords = post.seo_keywords ? post.seo_keywords.split(",").map((k) => k.trim()).filter(Boolean) : post.tags
   return {
     title,
     description,
-    keywords: post.seo_keywords ? post.seo_keywords.split(",").map((k) => k.trim()) : post.tags,
-    authors: [{ name: post.author?.name || PROFILE.name }],
+    keywords,
+    authors: [{ name: author, url: SITE_URL }],
     alternates: { canonical: post.seo_canonical_url || `/blog/${slug}` },
     openGraph: {
       type: "article",
       title: post.og_title || title,
       description: post.og_description || description,
       url: `/blog/${slug}`,
+      siteName: SITE_NAME,
+      locale: "en_US",
       publishedTime: post.published_at || undefined,
+      modifiedTime: post.updated_at || post.published_at || undefined,
+      authors: [author],
+      section: post.tags[0],
       tags: post.tags,
-      images: image ? [{ url: image, alt: post.image_alt_text || title }] : undefined,
+      images: [{ url: image, alt: post.image_alt_text || title }],
     },
-    twitter: { card: image ? "summary_large_image" : "summary", title: post.og_title || title, description },
+    twitter: {
+      card: "summary_large_image",
+      title: post.og_title || title,
+      description: post.og_description || description,
+      images: [{ url: image, alt: post.image_alt_text || title }],
+    },
   }
 }
 
@@ -43,5 +57,10 @@ export default async function ArticlePage({ params }: Props) {
   const index = all.findIndex((p) => p.slug === post.slug)
   const newer = index > 0 ? all[index - 1] : null
   const older = index >= 0 && index < all.length - 1 ? all[index + 1] : null
-  return <ArticleView post={post} older={older} newer={newer} />
+  return (
+    <>
+      <JsonLd data={postJsonLd(post)} />
+      <ArticleView post={post} older={older} newer={newer} />
+    </>
+  )
 }

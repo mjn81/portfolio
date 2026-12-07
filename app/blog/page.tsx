@@ -3,6 +3,8 @@ import Footer from "@/components/footer"
 import PostList from "@/components/site/post-list"
 import { Corners, Frame } from "@/components/site/frame"
 import { getPublishedPosts } from "@/lib/content"
+import { JsonLd } from "@/components/seo/json-ld"
+import { blogJsonLd } from "@/lib/seo"
 
 export const revalidate = 300
 
@@ -11,6 +13,7 @@ export default async function BlogPage() {
 
   return (
     <Frame>
+      <JsonLd data={blogJsonLd(posts)} />
       <Navbar />
       <main>
         <header className="relative overflow-hidden border-b px-5 pb-14 pt-20 sm:px-8 sm:pt-24">

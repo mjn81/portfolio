@@ -1,54 +1,35 @@
-import { Metadata } from 'next';
-import React from 'react';
+import type { Metadata } from "next"
+import type { ReactNode } from "react"
+import { BLOG_DESCRIPTION, BLOG_TITLE, OG_IMAGE, SITE_NAME } from "@/lib/seo"
 
-// --- Define Static Metadata ---
 export const metadata: Metadata = {
-    title: 'Writing',
-    description: 'Notes on backend systems, AI in production, and the work in between, by Mohammad Javad Najafi.',
-    keywords: [
-        'Blog', 'Software Engineering', 'AI', 'Technology', 'Articles', 'Insights', 'Mohammad Javad Najafi', 'Programming', 'Machine Learning', 'Web Development'
-    ],
-    openGraph: {
-        title: 'Writing | Mohammad Javad Najafi',
-        description: 'Notes on backend systems, AI in production, and the work in between, by Mohammad Javad Najafi.',
-        url: '/blog',
-        siteName: 'Mohammad Javad Najafi',
-        images: [
-            {
-                url: '/opengraph-image.jpeg',
-                width: 1200,
-                height: 630,
-                alt: 'Blog - Mohammad Javad Najafi',
-            },
-        ],
-        locale: 'en_US',
-        type: 'website',
-    },
-    alternates: {
-        canonical: '/blog',
-    },
-    twitter: {
-        card: 'summary_large_image',
-        title: 'Writing | Mohammad Javad Najafi',
-        description: 'Notes on backend systems, AI in production, and the work in between, by Mohammad Javad Najafi.',
-        images: ['/opengraph-image.jpeg'],
-    },
-    robots: {
-        index: true,
-        follow: true,
-        googleBot: {
-            index: true,
-            follow: true,
-            noimageindex: false,
-            'max-video-preview': -1,
-            'max-image-preview': 'large',
-            'max-snippet': -1,
-        },
-    },
-};
+  title: BLOG_TITLE,
+  description: BLOG_DESCRIPTION,
+  keywords: [
+    "Mohammad Javad Najafi", "software engineering blog", "AI engineering", "backend systems",
+    "RAG", "LLM in production", "Go", "Node.js", "system design", "machine learning",
+  ],
+  alternates: {
+    canonical: "/blog",
+    types: { "application/rss+xml": [{ url: "/blog/feed.xml", title: `Writing | ${SITE_NAME}` }] },
+  },
+  openGraph: {
+    title: `${BLOG_TITLE} | ${SITE_NAME}`,
+    description: BLOG_DESCRIPTION,
+    url: "/blog",
+    siteName: SITE_NAME,
+    images: [{ url: OG_IMAGE, width: 1200, height: 630, alt: `Writing by ${SITE_NAME}` }],
+    locale: "en_US",
+    type: "website",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: `${BLOG_TITLE} | ${SITE_NAME}`,
+    description: BLOG_DESCRIPTION,
+    images: [OG_IMAGE],
+  },
+}
 
-// --- Layout Component ---
-export default function BlogListLayout({ children }: { children: React.ReactNode }) {
-    // This layout just passes children through
-    return <>{children}</>;
-} 
+export default function BlogListLayout({ children }: { children: ReactNode }) {
+  return children
+}

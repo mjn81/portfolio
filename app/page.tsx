@@ -5,6 +5,8 @@ import { Frame } from "@/components/site/frame"
 import { Academic, Contact, Experience, Projects, Stack, Writing } from "@/components/site/home-sections"
 import { getPublishedPosts, getPublishedProjects } from "@/lib/content"
 import settings from "@/data/settings.json"
+import { JsonLd } from "@/components/seo/json-ld"
+import { homeJsonLd } from "@/lib/seo"
 
 // Re-read posts and projects from the database at most every five minutes.
 export const revalidate = 300
@@ -15,6 +17,7 @@ export default async function Home() {
 
   return (
     <Frame>
+      <JsonLd data={homeJsonLd()} />
       <Navbar />
       <main>
         <Hero resumeUrl={settings.resumeUrl || undefined} latestPost={latest} />
