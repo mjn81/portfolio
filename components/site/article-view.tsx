@@ -1,8 +1,7 @@
+import type React from "react"
 import Link from "next/link"
 import Image from "next/image"
-import Navbar from "@/components/navbar"
-import Footer from "@/components/footer"
-import { Corners, Frame } from "@/components/site/frame"
+import { px } from "@/components/site/home-sections"
 import { CodeCopy, ReadingProgress, Toc } from "@/components/site/article-client"
 import { PROFILE } from "@/data/profile"
 import { formatDate, type PostDetail, type PostSummary } from "@/lib/content"
@@ -27,20 +26,18 @@ export default function ArticleView({
     .join("")
 
   return (
-    <Frame>
+    <main>
       <ReadingProgress />
-      <Navbar />
-      <main>
-        <header className="grid-bg relative border-b px-5 pb-14 pt-16 sm:px-8 sm:pt-20">
-          <Corners />
-          <Link href="/blog" className="inline-flex items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden>
-              <path d="M15 18l-6-6 6-6" />
-            </svg>
-            Writing
+        <header className={`${px} pb-14 pt-8`}>
+          <Link href="/blog" className="cap rev text-xs text-muted-foreground">
+            Back to all writing
           </Link>
-          <h1 className="mt-7 max-w-[820px] text-[clamp(34px,5.4vw,60px)] font-semibold leading-[1.03] tracking-[-0.05em]">{post.title}</h1>
-          {post.excerpt ? <p className="mt-5 max-w-[620px] text-lg leading-relaxed text-muted-foreground sm:text-[19px]">{post.excerpt}</p> : null}
+          <h1 className="slab rev mt-7 max-w-[900px] text-[clamp(38px,5.6vw,72px)] font-bold leading-[1.06]" style={{ "--d": "60ms" } as React.CSSProperties}>
+            {post.title}
+            <span className="dot">.</span>
+          </h1>
+          <div className="site-rule rev mt-7" style={{ "--d": "100ms" } as React.CSSProperties} />
+          {post.excerpt ? <p className="slab rev mt-7 max-w-[680px] text-[clamp(19px,1.8vw,23px)] leading-relaxed text-muted-foreground" style={{ "--d": "140ms" } as React.CSSProperties}>{post.excerpt}</p> : null}
           <div className="mt-8 flex flex-wrap items-center gap-x-5 gap-y-3 text-sm text-muted-foreground">
             <span className="inline-flex items-center gap-2.5 font-medium text-foreground">
               {post.author?.avatar ? (
@@ -63,13 +60,13 @@ export default function ArticleView({
         </header>
 
         {post.image ? (
-          <div className="relative aspect-[2/1] border-b bg-muted">
+          <div className={`${px}`}><div className="relative aspect-[2/1] border-2 border-primary bg-muted">
             <Image src={post.image} alt={post.image_alt_text || ""} fill priority sizes="(min-width: 1080px) 1080px, 100vw" className="object-cover" />
-          </div>
+          </div></div>
         ) : null}
 
         <div className="flex flex-wrap-reverse items-stretch">
-          <article className="min-w-0 flex-[999_1_560px] px-5 pb-16 pt-12 sm:px-8 lg:border-r">
+          <article className={`min-w-0 flex-[999_1_560px] ${px} pb-16 pt-12`}>
             <div id="post-body" className="article max-w-[660px]" dangerouslySetInnerHTML={{ __html: html }} />
             <CodeCopy containerId="post-body" />
             {post.tags.length > 0 && (
@@ -83,46 +80,40 @@ export default function ArticleView({
             )}
           </article>
           {headings.length > 0 && (
-            <aside className="hidden flex-[1_1_220px] px-8 pb-6 pt-12 lg:block">
+            <aside className="hidden flex-[1_1_220px] pb-6 pr-[clamp(20px,7vw,100px)] pt-12 lg:block">
               <Toc headings={headings} />
             </aside>
           )}
         </div>
 
         {(older || newer) && (
-          <nav aria-label="More posts" className="relative grid gap-px border-t bg-border sm:grid-cols-2">
-            <Corners top bottom={false} />
+          <nav aria-label="More posts" className={`grid gap-6 border-t-2 ${px} py-10 sm:grid-cols-2`}>
             {older ? (
-              <Link href={`/blog/${older.slug}`} className="bg-surface px-5 py-7 transition-colors hover:bg-background sm:px-8">
+              <Link href={`/blog/${older.slug}`} className="group">
                 <div className="text-[13px] text-muted-foreground">Previous</div>
-                <div className="mt-1.5 font-medium">{older.title}</div>
+                <div className="slab mt-1.5 text-xl font-bold group-hover:text-primary">{older.title}</div>
               </Link>
             ) : (
-              <span className="hidden bg-surface sm:block" />
+              <span className="hidden sm:block" />
             )}
             {newer ? (
-              <Link href={`/blog/${newer.slug}`} className="bg-surface px-5 py-7 transition-colors hover:bg-background sm:px-8 sm:text-right">
+              <Link href={`/blog/${newer.slug}`} className="group sm:text-right">
                 <div className="text-[13px] text-muted-foreground">Next</div>
-                <div className="mt-1.5 font-medium">{newer.title}</div>
+                <div className="slab mt-1.5 text-xl font-bold group-hover:text-primary">{newer.title}</div>
               </Link>
             ) : null}
           </nav>
         )}
 
-        <div className="flex flex-wrap items-center justify-between gap-5 border-y px-5 py-10 sm:px-8">
+        <div className={`flex flex-wrap items-center justify-between gap-6 border-t-2 ${px} py-12`}>
           <div>
-            <p className="font-medium">Working on something like this?</p>
+            <p className="slab text-2xl font-bold">Working on something like this?</p>
             <p className="mt-1 text-sm text-muted-foreground">I build backends, apps and AI systems end to end.</p>
           </div>
-          <a
-            href={`mailto:${PROFILE.email}`}
-            className="inline-flex h-11 items-center rounded-md bg-foreground px-5 text-sm font-medium text-background transition-opacity hover:opacity-85"
-          >
-            Email me
-          </a>
+          <Link href="/contact" className="pbtn">
+            Write to me
+          </Link>
         </div>
-      </main>
-      <Footer />
-    </Frame>
+    </main>
   )
 }

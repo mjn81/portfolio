@@ -1,5 +1,6 @@
 import { cache } from "react"
 import { createClient, type SupabaseClient } from "@supabase/supabase-js"
+import { PROJECT_DETAILS } from "@/data/project-details"
 
 /**
  * Read-only queries for the public pages, run on the server. Each returns an
@@ -44,7 +45,10 @@ export interface PostDetail extends PostSummary {
 
 export interface ProjectSummary {
   id: string
+  slug: string
   title: string
+  /** The short name the site shows (falls back to the title). */
+  name: string
   description: string
   image_url: string | null
   image_alt_text: string | null
@@ -154,7 +158,7 @@ async function projectsFromDeployedSite(): Promise<any[]> {
   }
 }
 
-export async function getPublishedProjects(): Promise<ProjectSummary[]> {
+async function loadPublishedProjects(): Promise<ProjectSummary[]> {
   const sb = db()
   let data: any[] | null = null
   if (process.env.LOCAL_CONTENT_FROM && !process.env.VERCEL) {
@@ -173,11 +177,20 @@ export async function getPublishedProjects(): Promise<ProjectSummary[]> {
     }
     data = res.data
   }
-  return (data ?? []).map((p: any) => ({
+  const rows = (data ?? []).map((p: any) => {
+    const slug = p.slug ?? p.id
+    const detail = PROJECT_DETAILS[slug]
+    return { p, slug, detail }
+  })
+  // The site's own order first (project-details.ts), then the database's.
+  rows.sort((a, b) => (a.detail?.order ?? 99) - (b.detail?.order ?? 99))
+  return rows.map(({ p, slug, detail }) => ({
     id: p.id,
+    slug,
     title: p.title,
+    name: detail?.name ?? p.title,
     description: p.description ?? "",
-    image_url: p.image_url ?? null,
+    image_url: detail?.cover ?? p.image_url ?? null,
     image_alt_text: p.image_alt_text ?? null,
     tags: typeof p.tags === "string" ? p.tags.split(",").map((t: string) => t.trim()).filter(Boolean) : Array.isArray(p.tags) ? p.tags : [],
     demo_link: p.demo_link ?? null,
@@ -185,6 +198,15 @@ export async function getPublishedProjects(): Promise<ProjectSummary[]> {
     featured: Boolean(p.featured),
   }))
 }
+
+/** Published projects, newest first; read once per request. */
+export const getPublishedProjects = cache(loadPublishedProjects)
+
+/** One published project, looked up from the same list the home page shows. */
+export const getProjectBySlug = cache(async (slug: string): Promise<ProjectSummary | null> => {
+  const all = await getPublishedProjects()
+  return all.find((p) => p.slug === slug) ?? null
+})
 
 export function formatDate(value: string | null, style: "short" | "long" = "short") {
   if (!value) return ""

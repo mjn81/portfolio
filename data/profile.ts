@@ -1,17 +1,17 @@
-// Single source for the public site's copy. Taken from
-// CV_Combined_Work_Mohammad_Javad_Najafi.tex — update both together.
+// Single source for the public site's copy. Taken from the CVs in
+// resumes/2026/ (CV_Combined_Work and CV_Software_AI); update both together.
 
 export const PROFILE = {
   name: "Mohammad Javad Najafi",
   shortName: "mjn",
-  role: "Full-stack software and AI engineer",
+  role: "software and AI engineer",
   location: "Tehran, Iran",
   email: "mjnajafiwork@gmail.com",
   github: "https://github.com/mjn81",
   linkedin: "https://www.linkedin.com/in/mohammad-javad-najafi-670ba0235/",
   headline: "I build software that thinks, and systems that stay up.",
   intro:
-    "Full-stack software and AI engineer. Go and Node.js backends, React frontends, native Android and desktop apps, and the AI that runs inside them. Six years in production.",
+    "software and AI engineer. Go and Node.js backends, React frontends, native Android and desktop apps, and the AI that runs inside them. Six years in production.",
 } as const
 
 export const NOW = [
@@ -26,6 +26,8 @@ export interface Role {
   url?: string
   place: string
   summary: string
+  /** One line for the short work lists. */
+  short: string
   highlights: string[]
   stack: string[]
 }
@@ -37,8 +39,9 @@ export const EXPERIENCE: Role[] = [
     company: "Shaya",
     url: "https://shaya-hrd.com/",
     place: "Tehran, full-time",
+    short: "Sole architect of the Shaya platform. Resource use down 51%, p95 latency down 38%.",
     summary:
-      "Sole architect and main engineer of Shaya v2, a psychometric assessment and talent platform, built from scratch.",
+      "Sole architect and main engineer of Shaya, a psychometric assessment and talent platform, built from scratch.",
     highlights: [
       "Cut resource usage by 51% and p95 API latency by 38% against v1.",
       "45+ domain modules and about 600 REST endpoints on type-safe SQL, 240+ migrations and OpenAPI contracts.",
@@ -53,6 +56,7 @@ export const EXPERIENCE: Role[] = [
     url: "https://mofidapp.com/",
     place: "Tehran, full-time",
     summary: "Performance work on a large GraphQL backend and shared platform services.",
+    short: "Performance work on a large GraphQL backend. p95 latency down 46%.",
     highlights: [
       "Removed GraphQL N+1 bottlenecks with batched resolvers and Redis caching, cutting p95 latency by 46%.",
       "Reworked connection pooling and indexes across PostgreSQL, MySQL and MongoDB; built OTP, web push and SSO services.",
@@ -65,6 +69,7 @@ export const EXPERIENCE: Role[] = [
     company: "Data Rivers",
     place: "Amsterdam, remote",
     summary: "Led frontend work with a three-person design team.",
+    short: "Led frontend work with a three-person design team.",
     highlights: [
       "Built 25 tested React components and published a Notion-style rich-text editor on npm.",
       "Mentored two junior developers.",
@@ -102,3 +107,12 @@ export const ACADEMIC = [
     note: "Ranked first in class. Teaching assistant for five courses.",
   },
 ] as const
+
+/** The book. Set `amazon` to the listing's URL and the Writing page shows a link to it. */
+export const BOOK = {
+  title: "The Shape of Intelligence",
+  year: "2026",
+  coauthor: "M. Hami",
+  summary: "From classical models to transformers, generative systems and trustworthy deployment.",
+  amazon: "https://www.amazon.com/dp/B0H8TP7TRQ",
+} as const

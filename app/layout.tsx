@@ -1,7 +1,10 @@
 import type React from "react"
 import type { Metadata, Viewport } from "next"
-import { Geist, Geist_Mono } from "next/font/google"
+import { Bitter, Geist, Geist_Mono } from "next/font/google"
 import "./globals.css"
+import "./palettes.css"
+import "./site.css"
+import SiteShell from "@/components/site/shell"
 import { ThemeProvider, themeInitScript } from "@/components/theme-provider"
 import { Toaster } from "@/components/ui/toaster"
 import { CookieConsent } from "@/components/cookie-consent"
@@ -15,6 +18,13 @@ const geist = Geist({
   display: "swap",
 })
 
+const bitter = Bitter({
+  subsets: ["latin"],
+  weight: ["400", "600", "700"],
+  variable: "--font-bitter",
+  display: "swap",
+})
+
 const geistMono = Geist_Mono({
   subsets: ["latin"],
   variable: "--font-geist-mono",
@@ -25,8 +35,8 @@ const description = SITE_DESCRIPTION
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#fafafa" },
-    { media: "(prefers-color-scheme: dark)", color: "#000000" },
+    { media: "(prefers-color-scheme: light)", color: "#ffffff" },
+    { media: "(prefers-color-scheme: dark)", color: "#06060b" },
   ],
   colorScheme: "light dark",
 }
@@ -34,7 +44,7 @@ export const viewport: Viewport = {
 export const metadata: Metadata = {
   title: {
     template: '%s | Mohammad Javad Najafi',
-    default: 'Mohammad Javad Najafi | Full-Stack Software & AI Engineer',
+    default: 'Mohammad Javad Najafi | Software and AI Engineer',
   },
   description,
   metadataBase: new URL(SITE_URL),
@@ -50,18 +60,10 @@ export const metadata: Metadata = {
     'Node.js', 'RAG', 'WebRTC', 'Blog'
   ],
   openGraph: {
-    title: 'Mohammad Javad Najafi | Full-Stack Software & AI Engineer',
+    title: 'Mohammad Javad Najafi | Software and AI Engineer',
     description,
     url: '/',
     siteName: 'Mohammad Javad Najafi',
-    images: [
-      {
-        url: '/opengraph-image.jpeg',
-        width: 1200,
-        height: 630,
-        alt: 'Mohammad Javad Najafi Portfolio',
-      },
-    ],
     locale: 'en_US',
     type: 'website',
   },
@@ -71,9 +73,8 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Mohammad Javad Najafi | Full-Stack Software & AI Engineer',
+    title: 'Mohammad Javad Najafi | Software and AI Engineer',
     description,
-    images: ['/opengraph-image.jpeg'],
   },
   robots: {
     index: true,
@@ -98,14 +99,14 @@ export default function RootLayout({
     <html
       lang="en"
       suppressHydrationWarning
-      className={`${geist.variable} ${geistMono.variable}`}
+      className={`${geist.variable} ${geistMono.variable} ${bitter.variable}`}
     >
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
       </head>
       <body className="font-sans">
         <ThemeProvider>
-          {children}
+          <SiteShell>{children}</SiteShell>
           <Toaster />
           <CookieConsent />
         </ThemeProvider>

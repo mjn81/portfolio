@@ -6,7 +6,7 @@ import { z } from 'zod';
 const contactSchema = z.object({
 	name: z.string().min(1, 'Name is required').max(255),
 	email: z.string().email('Invalid email address').max(255),
-	subject: z.string().min(1, 'Subject is required').max(255),
+	subject: z.string().max(255).optional().transform((s) => s?.trim() || 'Message from the website'),
 	message: z.string().min(1, 'Message is required'),
 });
 

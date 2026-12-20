@@ -1,269 +1,236 @@
 import Link from "next/link"
 import Image from "next/image"
-import { Section, SectionTitle } from "@/components/site/frame"
+import type { CSSProperties, ReactNode } from "react"
 import ContactForm from "@/components/site/contact-form"
-import { ProjectGlowCard } from "@/components/site/project-glow-card"
-import { GlassLens } from "@/components/site/glass-lens"
-import { ContactBackground } from "@/components/site/contact-background"
-import { ACADEMIC, EXPERIENCE, PROFILE, STACK } from "@/data/profile"
-import { formatDate, type PostSummary, type ProjectSummary } from "@/lib/content"
+import Portrait from "@/components/site/portrait"
+import { ACADEMIC, EXPERIENCE, PROFILE } from "@/data/profile"
+import { PROJECT_DETAILS } from "@/data/project-details"
+import type { ProjectSummary } from "@/lib/content"
 
-const mono = "font-mono text-[12px] text-muted-foreground"
+/** Horizontal page padding, shared by every section. */
+export const px = "px-[clamp(20px,7vw,100px)]"
 
-export function Experience() {
+/** Delay for an entrance, after the page's own start time. */
+export const d = (ms: number) => ({ "--d": `${ms}ms` }) as CSSProperties
+
+export function Heading({ as: Tag = "h2", id, children, className = "" }: { as?: "h1" | "h2"; id?: string; children: ReactNode; className?: string }) {
   return (
-    <Section id="work" aria-labelledby="work-title" className="grid md:grid-cols-3">
-      <div className="border-b px-5 py-12 sm:px-8 md:border-b-0 md:border-r">
-        <SectionTitle id="work-title">Experience</SectionTitle>
-        <p className="mt-3 max-w-[260px] text-[15px] leading-relaxed text-muted-foreground">
-          Six years shipping production systems end to end, from database to native client.
+    <Tag id={id} className={`slab font-bold leading-[1.08] ${Tag === "h1" ? "text-[clamp(52px,8vw,100px)]" : "text-[clamp(40px,5vw,64px)]"} ${className}`}>
+      {children}
+      <span className="dot">.</span>
+    </Tag>
+  )
+}
+
+export function Hero() {
+  return (
+    <section className="relative overflow-hidden pb-10 lg:min-h-[700px] lg:pb-0">
+      <div aria-hidden className="hatch wipe-in absolute left-[30%] right-[clamp(20px,5.5vw,80px)] top-[180px] hidden h-[280px] lg:block" />
+      <div className={`relative z-[2] ${px} pt-6 lg:absolute lg:top-[70px] lg:w-[min(640px,52%)] lg:pt-0`}>
+        <h1 className="slab halo text-[clamp(46px,6.2vw,84px)] font-normal leading-[1.08] tracking-[-0.01em]">
+          <span className="rev block" style={d(200)}>
+            Hi, I&apos;m
+          </span>
+          <span className="rev block font-bold" style={d(280)}>
+            Mohammad
+          </span>
+          <span className="rev block font-bold" style={d(360)}>
+            Javad<span className="dot">.</span>
+          </span>
+        </h1>
+        <p className="slab halo-sm rev mt-7 max-w-[470px] text-[clamp(19px,1.7vw,23px)] leading-[1.6]" style={d(480)}>
+          I&apos;m a <b>software and AI engineer</b> in Tehran. I build servers, retrieval systems and the apps on top of them.
         </p>
       </div>
-      <ol className="md:col-span-2">
-        {EXPERIENCE.map((role, i) => (
-          <li
-            key={role.company}
-            className={`grid grid-cols-1 gap-2 px-5 py-7 sm:grid-cols-[140px_1fr] sm:gap-6 sm:px-8 ${i < EXPERIENCE.length - 1 ? "border-b" : ""}`}
-          >
-            <span className="pt-0.5 font-mono text-[13px] text-muted-foreground">{role.period}</span>
-            <div>
-              <h3 className="text-base font-medium">
-                {role.title},{" "}
-                {role.url ? (
-                  <a href={role.url} target="_blank" rel="noopener noreferrer" className="underline decoration-border underline-offset-4 transition-colors hover:decoration-foreground">
-                    {role.company}
-                  </a>
-                ) : (
-                  role.company
-                )}
-              </h3>
-              <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">{role.summary}</p>
-              <ul className="mt-3 grid gap-1.5 text-sm leading-relaxed text-muted-foreground">
-                {role.highlights.map((h) => (
-                  <li key={h} className="relative pl-4 before:absolute before:left-0 before:top-[0.7em] before:h-px before:w-2 before:bg-muted-foreground/60">
-                    {h}
-                  </li>
-                ))}
-              </ul>
-              <p className={`${mono} mt-3 flex flex-wrap gap-x-3`}>
-                {role.stack.map((s) => (
-                  <span key={s}>{s}</span>
-                ))}
-              </p>
-            </div>
-          </li>
-        ))}
-      </ol>
-    </Section>
-  )
-}
-
-export function Stack() {
-  return (
-    <Section id="stack" aria-labelledby="stack-title">
-      <div className="px-5 pb-8 pt-12 sm:px-8">
-        <SectionTitle id="stack-title">Stack</SectionTitle>
+      <div className="relative z-[1] mx-auto mt-6 w-[min(86vw,440px)] lg:absolute lg:left-[47%] lg:top-[20px] lg:mt-0 lg:w-[min(580px,42vw)]">
+        <Portrait className="h-auto w-full" />
       </div>
-      <div className="grid gap-px border-t bg-border sm:grid-cols-2 lg:grid-cols-3">
-        {STACK.map((s) => (
-          <div key={s.area} className="bg-surface px-5 py-7 sm:px-8">
-            <h3 className="text-[15px] font-medium">{s.area}</h3>
-            <p className="mt-2.5 text-sm leading-[1.7] text-muted-foreground">{s.items}</p>
-          </div>
-        ))}
-      </div>
-    </Section>
-  )
-}
-
-function ExternalLinks({ links }: { links: { label: string; href: string }[] }) {
-  return (
-    <div className="flex flex-wrap gap-x-5 gap-y-2 text-sm font-medium">
-      {links.map((l) => (
-        <a key={l.href} href={l.href} target="_blank" rel="noopener noreferrer" className="underline decoration-border underline-offset-4 transition-colors hover:decoration-foreground">
-          {l.label}
-        </a>
-      ))}
-    </div>
-  )
-}
-
-const paragraphs = (text: string) => text.split(/\n\s*\n/).map((t) => t.trim()).filter(Boolean)
-
-const projectLinks = (p: ProjectSummary) => [
-  ...(p.demo_link ? [{ label: p.demo_link.replace(/^https?:\/\//, "").replace(/\/$/, ""), href: p.demo_link }] : []),
-  ...(p.github_link ? [{ label: "Source", href: p.github_link }] : []),
-]
-
-/** Hovering a cover magnifies it under a glass loupe, so its small UI text is readable. */
-function Cover({ p, sizes, priority }: { p: ProjectSummary; sizes: string; priority?: boolean }) {
-  if (!p.image_url) return null
-  return (
-    <div className="overflow-hidden rounded-md border bg-muted">
-      <GlassLens>
-        <div className="relative aspect-[16/10]">
-          <Image src={p.image_url} alt={p.image_alt_text || p.title} fill quality={90} sizes={sizes} priority={priority} className="object-cover" />
+      <div aria-hidden className="rev absolute left-[24%] top-[560px] hidden flex-col items-center gap-3.5 lg:flex" style={d(700)}>
+        <span className="cap text-xs font-medium text-[var(--s-muted)]">Scroll</span>
+        <div className="h-[110px] w-0.5 overflow-hidden bg-[var(--s-rule)]">
+          <div className="cue h-[26px] w-0.5 bg-[var(--s-line)]" />
         </div>
-      </GlassLens>
-    </div>
-  )
-}
-
-/**
- * Fills the empty cells at the end of the 2-column (md) and 3-column (xl)
- * project grid, so the grid's border-colored gap never shows as a blank tile.
- */
-const FILL_MD = ["md:hidden", "md:block md:col-span-1"]
-const FILL_XL = ["xl:hidden", "xl:block xl:col-span-1", "xl:block xl:col-span-2"]
-
-function GridFiller({ count }: { count: number }) {
-  const md = (2 - (count % 2)) % 2
-  const xl = (3 - (count % 3)) % 3
-  if (md === 0 && xl === 0) return null
-  return (
-    <div aria-hidden className={`hidden bg-surface ${FILL_MD[md]} ${FILL_XL[xl]}`} />
-  )
-}
-
-export function Projects({ fromDb }: { fromDb: ProjectSummary[] }) {
-  if (fromDb.length === 0) return null
-  const featured = fromDb.find((p) => p.featured) ?? fromDb[0]
-  const rest = fromDb.filter((p) => p.id !== featured.id)
-
-  return (
-    <Section id="projects" aria-labelledby="projects-title">
-      <div className="px-5 pb-8 pt-12 sm:px-8">
-        <SectionTitle id="projects-title">Selected projects</SectionTitle>
       </div>
+    </section>
+  )
+}
 
-      <ProjectGlowCard className="relative grid items-center gap-10 border-t px-5 py-10 sm:px-8 md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
+export function WhatIDo() {
+  return (
+    <section className={`${px} py-20 lg:py-28`}>
+      <div className="grid gap-8 lg:grid-cols-[minmax(0,460px)_minmax(0,1fr)] lg:gap-20">
         <div>
-          <p className="text-[13px] text-muted-foreground">Featured</p>
-          <h3 className="mt-2 text-2xl font-semibold tracking-[-0.03em]">{featured.title}</h3>
-          {paragraphs(featured.description).map((t) => (
-            <p key={t} className="mt-3 max-w-[440px] text-[15px] leading-relaxed text-muted-foreground">{t}</p>
-          ))}
-          {featured.tags.length > 0 && (
-            <p className={`${mono} mt-5 flex flex-wrap gap-x-3`}>
-              {featured.tags.slice(0, 6).map((t) => (
-                <span key={t}>{t}</span>
-              ))}
-            </p>
-          )}
-          <div className="mt-6">
-            <ExternalLinks links={projectLinks(featured)} />
-          </div>
+          <Heading>What I do</Heading>
+          <div className="site-rule mt-6" />
         </div>
-        <Cover p={featured} sizes="(min-width: 1760px) 1920px, (min-width: 768px) 112vw, 200vw" priority />
-      </ProjectGlowCard>
+        <p className="slab text-[clamp(19px,1.6vw,22px)] leading-[1.7] text-[var(--s-muted)] lg:mt-2">
+          Six years in production, most of them at Shaya, where I lead engineering. I work on{" "}
+          <b className="text-[var(--s-ink)]">Go and Node.js backends</b>,{" "}
+          <b className="text-[var(--s-ink)]">RAG systems that hold up under real traffic</b>, and the{" "}
+          <b className="text-[var(--s-ink)]">Android, desktop and web apps</b> people use every day.
+        </p>
+      </div>
+    </section>
+  )
+}
+
+export function CoverImage({ p, sizes, priority }: { p: ProjectSummary; sizes: string; priority?: boolean }) {
+  return (
+    <div className="cv-img">
+      {p.image_url ? (
+        <Image src={p.image_url} alt={p.image_alt_text || `${p.name} cover`} fill quality={90} sizes={sizes} priority={priority} className="object-cover" />
+      ) : null}
+    </div>
+  )
+}
+
+function CoverLink({ p, hatched, sizes }: { p: ProjectSummary; hatched?: boolean; sizes: string }) {
+  return (
+    <Link href={`/projects/${p.slug}`} className="cv" tabIndex={-1} aria-hidden>
+      <span className={`cv-back ${hatched ? "hatched" : ""}`} />
+      <CoverImage p={p} sizes={sizes} />
+    </Link>
+  )
+}
+
+const palette = (p: ProjectSummary) => `pal-${PROJECT_DETAILS[p.slug]?.palette ?? "home"}`
+const blurb = (p: ProjectSummary) => PROJECT_DETAILS[p.slug]?.blurb ?? p.description.split(/\n\s*\n/)[0]
+
+export function SelectedWork({ projects }: { projects: ProjectSummary[] }) {
+  if (projects.length === 0) return null
+  const rows = projects.slice(0, 3)
+  const rest = projects.slice(3)
+  return (
+    <section id="work" aria-labelledby="work-title" className={`${px} scroll-mt-6 pb-16 pt-6`}>
+      <Heading id="work-title">Selected work</Heading>
+      <p className="mt-4 max-w-[440px] text-[17px] leading-relaxed text-[var(--s-muted)]">
+        Each project has its own page, in its own colours.
+      </p>
+
+      {rows.map((p, i) => {
+        const coverFirst = i % 2 === 0
+        return (
+          <article
+            key={p.id}
+            className={`${palette(p)} mt-16 grid items-center gap-10 lg:mt-24 lg:gap-[clamp(48px,6vw,90px)] ${coverFirst ? "lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]" : "lg:grid-cols-[minmax(0,1fr)_minmax(0,1.25fr)]"}`}
+          >
+            <div className={coverFirst ? "" : "lg:order-2"}>
+              <CoverLink p={p} hatched={i === 1} sizes="(min-width: 1024px) 640px, 92vw" />
+            </div>
+            <div className={coverFirst ? "" : "lg:order-1"}>
+              <h3 className="slab text-[clamp(36px,4vw,48px)] font-bold leading-tight">
+                {p.name}
+                <span className="dot">.</span>
+              </h3>
+              <p className="mt-4 max-w-[520px] text-lg leading-[1.65] text-[var(--s-muted)]">{blurb(p)}</p>
+              <div className="mt-9">
+                <Link href={`/projects/${p.slug}`} className="pbtn">
+                  Read the case study
+                  <span className="sr-only">: {p.name}</span>
+                </Link>
+              </div>
+            </div>
+          </article>
+        )
+      })}
 
       {rest.length > 0 && (
-        <div className="grid gap-px border-t bg-border md:grid-cols-2 xl:grid-cols-3">
-          {rest.map((p) => (
-            <ProjectGlowCard key={p.id} className="relative flex flex-col bg-surface px-5 py-8 sm:px-8">
-              {p.image_url ? (
-                <div className="mb-5">
-                  <Cover p={p} sizes="(min-width: 1760px) 1180px, (min-width: 1280px) 68vw, (min-width: 768px) 100vw, 200vw" />
-                </div>
-              ) : null}
-              <h3 className="font-medium">{p.title}</h3>
-              <p className="mt-2 line-clamp-3 text-sm leading-relaxed text-muted-foreground">{paragraphs(p.description)[0]}</p>
-              {p.tags.length > 0 && (
-                <p className={`${mono} mt-4 flex flex-wrap gap-x-3`}>
-                  {p.tags.slice(0, 4).map((t) => (
-                    <span key={t}>{t}</span>
-                  ))}
-                </p>
-              )}
-              <div className="mt-auto pt-5">
-                <ExternalLinks links={projectLinks(p)} />
-              </div>
-            </ProjectGlowCard>
+        <div className="mt-24 grid gap-16 border-t-2 border-[var(--s-rule)] pt-16 md:grid-cols-2">
+          {rest.map((p, i) => (
+            <article key={p.id} className={palette(p)}>
+              <CoverLink p={p} hatched={i % 2 === 0} sizes="(min-width: 768px) 45vw, 92vw" />
+              <h3 className="slab mt-10 text-[32px] font-bold">
+                <Link href={`/projects/${p.slug}`} className="hover:text-[var(--s-line)]">
+                  {p.name}
+                </Link>
+                <span className="dot">.</span>
+              </h3>
+              <p className="mt-2.5 text-[17px] leading-relaxed text-[var(--s-muted)]">{blurb(p)}</p>
+            </article>
           ))}
-          <GridFiller count={rest.length} />
         </div>
       )}
-    </Section>
+    </section>
   )
 }
 
-export function Writing({ posts }: { posts: PostSummary[] }) {
-  return (
-    <Section id="writing" aria-labelledby="writing-title" className="grid md:grid-cols-3">
-      <div className="border-b px-5 py-12 sm:px-8 md:border-b-0 md:border-r">
-        <SectionTitle id="writing-title">Writing</SectionTitle>
-        <Link href="/blog" className="mt-3 inline-block text-sm text-muted-foreground transition-colors hover:text-foreground">
-          All posts
-        </Link>
-      </div>
-      <div className="md:col-span-2">
-        {posts.length === 0 ? (
-          <p className="px-5 py-12 text-sm text-muted-foreground sm:px-8">
-            New posts are on the way. <Link href="/blog" className="underline underline-offset-4">Visit the blog</Link> to see what&apos;s there.
-          </p>
-        ) : (
-          posts.map((post, i) => (
-            <Link
-              key={post.id}
-              href={`/blog/${post.slug}`}
-              className={`flex items-baseline justify-between gap-6 px-5 py-6 transition-colors hover:bg-background sm:px-8 ${i < posts.length - 1 ? "border-b" : ""}`}
-            >
-              <span className="font-medium">{post.title}</span>
-              <span className="shrink-0 font-mono text-[13px] text-muted-foreground">{formatDate(post.published_at)}</span>
-            </Link>
-          ))
-        )}
-      </div>
-    </Section>
-  )
-}
+/** Jobs, then degrees, as one list. */
+export const TIMELINE = [
+  ...EXPERIENCE.map((r) => ({ when: r.period, what: `${r.title}, ${r.company}`, note: r.short })),
+  ...ACADEMIC.filter((a) => !a.place.startsWith("Book")).map((a) => ({ when: a.period, what: `${a.title}, ${a.place}`, note: "" })),
+]
 
-export function Academic() {
+export function TimelineList({ items }: { items: { when: string; what: string; note: string }[] }) {
   return (
-    <Section id="research" aria-labelledby="research-title">
-      <div className="px-5 pb-8 pt-12 sm:px-8">
-        <SectionTitle id="research-title">Research and teaching</SectionTitle>
-      </div>
-      <div className="grid gap-px border-t bg-border md:grid-cols-3">
-        {ACADEMIC.map((a) => (
-          <div key={a.title} className="bg-surface px-5 py-7 sm:px-8">
-            <div className="font-mono text-[13px] text-muted-foreground">{a.period}</div>
-            <h3 className="mt-3 font-medium">{a.title}</h3>
-            <p className="mt-1 text-sm text-muted-foreground">{a.place}</p>
-            <p className="mt-3 text-sm leading-relaxed text-muted-foreground">{a.note}</p>
+    <ul>
+      {items.map((j) => (
+        <li key={j.what} className="grid gap-1 border-t-2 border-[var(--s-rule)] py-6 sm:grid-cols-[160px_minmax(0,1fr)] sm:gap-6">
+          <span className="slab text-lg text-[var(--s-muted)]">{j.when}</span>
+          <div>
+            <p className="slab text-[21px] font-semibold leading-snug">{j.what}</p>
+            {j.note ? <p className="mt-1.5 text-[17px] leading-relaxed text-[var(--s-muted)]">{j.note}</p> : null}
           </div>
-        ))}
-      </div>
-    </Section>
+        </li>
+      ))}
+    </ul>
   )
 }
 
-export function Contact() {
+export function WorkedAt({ resumeUrl }: { resumeUrl?: string }) {
   return (
-    <Section id="contact" aria-labelledby="contact-title" className="grid gap-12 overflow-hidden px-5 py-20 sm:px-8 md:grid-cols-2">
-      <ContactBackground />
-      <div className="relative">
-        <h2 id="contact-title" className="text-[clamp(36px,5vw,56px)] font-semibold leading-none tracking-[-0.05em]">
-          Have a hard problem?
-        </h2>
-        <p className="mt-5 max-w-[400px] text-[17px] leading-relaxed text-muted-foreground">
-          Tell me what you&apos;re building. I&apos;ll tell you how I&apos;d approach it.
-        </p>
-        <div className="mt-8 flex flex-wrap gap-3">
-          <a href={`mailto:${PROFILE.email}`} className="inline-flex h-11 items-center rounded-md border bg-surface px-5 text-sm font-medium transition-colors hover:bg-muted">
-            {PROFILE.email}
-          </a>
-          <a href={PROFILE.github} target="_blank" rel="noopener noreferrer" className="inline-flex h-11 items-center rounded-md border bg-surface px-5 text-sm font-medium transition-colors hover:bg-muted">
-            GitHub
-          </a>
-          <a href={PROFILE.linkedin} target="_blank" rel="noopener noreferrer" className="inline-flex h-11 items-center rounded-md border bg-surface px-5 text-sm font-medium transition-colors hover:bg-muted">
-            LinkedIn
-          </a>
+    <section className={`${px} py-24`}>
+      <div className="grid gap-10 lg:grid-cols-[minmax(0,460px)_minmax(0,1fr)] lg:gap-20">
+        <div>
+          <Heading>Where I&apos;ve worked</Heading>
+          <div className="site-rule mt-6" />
+          {resumeUrl ? (
+            <div className="mt-9">
+              <a href={resumeUrl} target="_blank" rel="noopener noreferrer" className="pbtn">
+                Download my CV
+              </a>
+            </div>
+          ) : null}
+        </div>
+        <TimelineList items={TIMELINE} />
+      </div>
+    </section>
+  )
+}
+
+export function LetsTalk({ as = "h2", resumeUrl }: { as?: "h1" | "h2"; resumeUrl?: string }) {
+  return (
+    <section id="contact" aria-labelledby="contact-title" className={`${px} scroll-mt-6 py-16`}>
+      <div className="grid items-start gap-14 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1fr)] lg:gap-[clamp(48px,6vw,90px)]">
+        <div>
+          <Heading as={as} id="contact-title" className={as === "h1" ? "rev" : ""}>
+            Let&apos;s talk
+          </Heading>
+          <p className="slab mt-5 max-w-[460px] text-[22px] leading-[1.6] text-[var(--s-muted)]">
+            Send a message with the form, or reach me directly.
+          </p>
+          <div className="mt-11 flex flex-col items-start gap-[22px]">
+            <a href={`mailto:${PROFILE.email}`} className="pbtn">
+              {PROFILE.email}
+            </a>
+            <a href={PROFILE.github} target="_blank" rel="noopener noreferrer" className="pbtn">
+              GitHub
+            </a>
+            <a href={PROFILE.linkedin} target="_blank" rel="noopener noreferrer" className="pbtn">
+              LinkedIn
+            </a>
+            {resumeUrl ? (
+              <a href={resumeUrl} target="_blank" rel="noopener noreferrer" className="pbtn">
+                Download my CV
+              </a>
+            ) : null}
+          </div>
+        </div>
+        <div className="boxed mr-[14px]">
+          <div className="boxed-inner form-box p-6 sm:p-10">
+            <ContactForm />
+          </div>
         </div>
       </div>
-      <div className="relative">
-        <ContactForm />
-      </div>
-    </Section>
+    </section>
   )
 }

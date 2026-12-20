@@ -4,9 +4,6 @@ import { useState, type FormEvent } from "react"
 
 type Status = { kind: "idle" } | { kind: "sending" } | { kind: "sent" } | { kind: "error"; message: string }
 
-const field =
-  "w-full rounded-md border bg-surface px-3 text-sm outline-none transition-colors placeholder:text-muted-foreground/70 focus:border-foreground"
-
 export default function ContactForm() {
   const [status, setStatus] = useState<Status>({ kind: "idle" })
 
@@ -19,7 +16,7 @@ export default function ContactForm() {
       const res = await fetch("/api/contact", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(data),
+        body: JSON.stringify({ ...data, subject: `Website message from ${data.name}` }),
       })
       const result = await res.json().catch(() => ({}))
       if (!res.ok) {
@@ -38,36 +35,48 @@ export default function ContactForm() {
     }
   }
 
+  if (status.kind === "sent") {
+    return (
+      <div className="py-8 text-center" role="status">
+        <svg viewBox="0 0 64 64" width="72" height="72" aria-hidden className="mx-auto">
+          <circle cx="32" cy="32" r="26" style={{ fill: "var(--s-fill)", stroke: "var(--s-line)", strokeWidth: 3.5 }} />
+          <path className="draw-ok" d="M20 33 l8 8 l16 -18" fill="none" style={{ stroke: "var(--s-line)", strokeWidth: 4, strokeLinecap: "round", strokeLinejoin: "round" }} />
+        </svg>
+        <p className="slab mt-4 text-[32px] font-bold">
+          Message sent<span className="dot">.</span>
+        </p>
+        <p className="mt-2 text-lg text-[var(--s-muted)]">I&apos;ll reply to the email you gave.</p>
+        <button type="button" className="pbtn mt-8" onClick={() => setStatus({ kind: "idle" })}>
+          Send another
+        </button>
+      </div>
+    )
+  }
+
   return (
-    <form onSubmit={onSubmit} className="grid gap-4">
-      <div className="grid gap-4 sm:grid-cols-2">
-        <label className="grid gap-1.5 text-[13px] text-muted-foreground">
-          Name
-          <input name="name" required autoComplete="name" className={`${field} h-10`} />
+    <form onSubmit={onSubmit}>
+      <p className="slab text-[30px] font-bold">
+        Write to me<span className="dot">.</span>
+      </p>
+      <div className="mt-6 grid gap-4 sm:grid-cols-2">
+        <label>
+          <span className="fl">Your name</span>
+          <input name="name" required maxLength={255} autoComplete="name" className="field" />
         </label>
-        <label className="grid gap-1.5 text-[13px] text-muted-foreground">
-          Email
-          <input name="email" type="email" required autoComplete="email" className={`${field} h-10`} />
+        <label>
+          <span className="fl">Your email</span>
+          <input name="email" type="email" required maxLength={255} autoComplete="email" className="field" />
         </label>
       </div>
-      <label className="grid gap-1.5 text-[13px] text-muted-foreground">
-        Subject
-        <input name="subject" required className={`${field} h-10`} />
+      <label className="mt-4 block">
+        <span className="fl">Message</span>
+        <textarea name="message" required rows={6} className="field resize-y" />
       </label>
-      <label className="grid gap-1.5 text-[13px] text-muted-foreground">
-        Message
-        <textarea name="message" required rows={5} className={`${field} resize-y py-2.5`} />
-      </label>
-      <div className="flex flex-wrap items-center gap-4">
-        <button
-          type="submit"
-          disabled={status.kind === "sending"}
-          className="inline-flex h-11 items-center rounded-md bg-foreground px-5 text-sm font-medium text-background transition-opacity hover:opacity-85 disabled:opacity-50"
-        >
+      <div className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-3">
+        <button type="submit" className="pbtn" disabled={status.kind === "sending"}>
           {status.kind === "sending" ? "Sending…" : "Send message"}
         </button>
-        <p aria-live="polite" className={`text-sm ${status.kind === "error" ? "text-destructive" : "text-muted-foreground"}`}>
-          {status.kind === "sent" && "Message sent. I'll reply by email."}
+        <p aria-live="polite" className="text-sm font-medium text-[var(--s-line)]">
           {status.kind === "error" && status.message}
         </p>
       </div>

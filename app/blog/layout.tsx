@@ -1,6 +1,6 @@
 import type { Metadata } from "next"
 import type { ReactNode } from "react"
-import { BLOG_DESCRIPTION, BLOG_TITLE, OG_IMAGE, SITE_NAME } from "@/lib/seo"
+import { BLOG_DESCRIPTION, BLOG_TITLE, SITE_NAME } from "@/lib/seo"
 
 export const metadata: Metadata = {
   title: BLOG_TITLE,
@@ -18,7 +18,6 @@ export const metadata: Metadata = {
     description: BLOG_DESCRIPTION,
     url: "/blog",
     siteName: SITE_NAME,
-    images: [{ url: OG_IMAGE, width: 1200, height: 630, alt: `Writing by ${SITE_NAME}` }],
     locale: "en_US",
     type: "website",
   },
@@ -26,7 +25,6 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: `${BLOG_TITLE} | ${SITE_NAME}`,
     description: BLOG_DESCRIPTION,
-    images: [OG_IMAGE],
   },
 }
 

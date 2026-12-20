@@ -1,4 +1,4 @@
-import { ACADEMIC, EXPERIENCE, PROFILE } from "@/data/profile"
+import { ACADEMIC, BOOK, EXPERIENCE, PROFILE } from "@/data/profile"
 import type { PostDetail, PostSummary } from "@/lib/content"
 
 /** Absolute origin used in canonical URLs, the sitemap, the feed and structured data. */
@@ -6,11 +6,12 @@ export const SITE_URL = (process.env.NEXT_PUBLIC_BASE_URL || "https://mnajafi.co
 
 export const SITE_NAME = PROFILE.name
 export const SITE_DESCRIPTION =
-  "Mohammad Javad Najafi, full-stack software and AI engineer. Go and Node.js backends, React frontends, native apps, and the AI inside them."
+  "Mohammad Javad Najafi, software and AI engineer. Go and Node.js backends, React frontends, native apps, and the AI inside them."
 export const BLOG_TITLE = "Writing on backend systems and AI in production"
 export const BLOG_DESCRIPTION =
   "Notes on backend systems, AI in production, and the work in between, by Mohammad Javad Najafi."
-export const OG_IMAGE = "/opengraph-image.jpeg"
+/** The generated share image (app/opengraph-image.tsx). */
+export const OG_IMAGE = "/opengraph-image"
 
 export const absolute = (path: string) => (/^https?:\/\//.test(path) ? path : `${SITE_URL}${path.startsWith("/") ? "" : "/"}${path}`)
 
@@ -29,7 +30,7 @@ export function personJsonLd() {
     name: PROFILE.name,
     url: `${SITE_URL}/`,
     image: absolute(OG_IMAGE),
-    jobTitle: "Full-Stack Software and AI Engineer",
+    jobTitle: "Software and AI Engineer",
     description: PROFILE.intro,
     address: { "@type": "PostalAddress", addressLocality: "Tehran", addressCountry: "IR" },
     sameAs: [PROFILE.github, PROFILE.linkedin],
@@ -78,7 +79,7 @@ export function homeJsonLd() {
         "@type": "ProfilePage",
         "@id": `${SITE_URL}/#profile`,
         url: `${SITE_URL}/`,
-        name: `${PROFILE.name} | Full-Stack Software & AI Engineer`,
+        name: `${PROFILE.name} | Software and AI Engineer`,
         isPartOf: { "@id": WEBSITE_ID },
         mainEntity: { "@id": PERSON_ID },
         inLanguage: "en",
@@ -119,8 +120,78 @@ export function blogJsonLd(posts: PostSummary[]) {
         { name: "Home", path: "/" },
         { name: "Writing", path: "/blog" },
       ]),
+      bookJsonLd(),
       personJsonLd(),
       websiteJsonLd(),
+    ],
+  }
+}
+
+/** The book, with its Amazon listing as the place to buy it. */
+export function bookJsonLd() {
+  return {
+    "@type": "Book",
+    "@id": `${SITE_URL}/blog#book`,
+    name: BOOK.title,
+    description: BOOK.summary,
+    datePublished: BOOK.year,
+    author: [{ "@id": PERSON_ID }, { "@type": "Person", name: BOOK.coauthor }],
+    ...(BOOK.amazon ? { url: BOOK.amazon, sameAs: BOOK.amazon } : {}),
+  }
+}
+
+/** The About page, as a profile of the author. */
+export function aboutJsonLd() {
+  return {
+    "@context": "https://schema.org",
+    "@graph": [
+      { "@type": "ProfilePage", "@id": `${SITE_URL}/about#page`, url: `${SITE_URL}/about`, name: `About ${PROFILE.name}`, mainEntity: { "@id": PERSON_ID }, isPartOf: { "@id": WEBSITE_ID } },
+      breadcrumbs([
+        { name: "Home", path: "/" },
+        { name: "About", path: "/about" },
+      ]),
+      personJsonLd(),
+      websiteJsonLd(),
+    ],
+  }
+}
+
+/** A project page: the work itself, where it lives, and the trail back home. */
+export function projectJsonLd(
+  project: Pick<PostSummary, "slug" | "title" | "tags"> & {
+    description: string
+    image_url: string | null
+    demo_link: string | null
+    github_link: string | null
+  },
+  detail?: { summary?: string; hideDemo?: boolean },
+) {
+  const url = absolute(`/projects/${project.slug}`)
+  const sameAs = [detail?.hideDemo ? null : project.demo_link, project.github_link].filter(Boolean) as string[]
+  return {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": project.github_link ? "SoftwareSourceCode" : "CreativeWork",
+        "@id": `${url}#work`,
+        url,
+        name: project.title,
+        description: detail?.summary || summarize(project.description),
+        image: project.image_url ? [absolute(project.image_url)] : [absolute(OG_IMAGE)],
+        keywords: project.tags.join(", ") || undefined,
+        codeRepository: project.github_link || undefined,
+        sameAs: sameAs.length ? sameAs : undefined,
+        author: { "@id": PERSON_ID },
+        creator: { "@id": PERSON_ID },
+        inLanguage: "en",
+        isPartOf: { "@id": WEBSITE_ID },
+      },
+      breadcrumbs([
+        { name: "Home", path: "/" },
+        { name: "Projects", path: "/#projects" },
+        { name: project.title, path: `/projects/${project.slug}` },
+      ]),
+      personJsonLd(),
     ],
   }
 }
