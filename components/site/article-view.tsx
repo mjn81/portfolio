@@ -61,13 +61,31 @@ export default function ArticleView({
 
         {post.image ? (
           <div className={`${px}`}><div className="relative aspect-[2/1] border-2 border-primary bg-muted">
-            <Image src={post.image} alt={post.image_alt_text || ""} fill priority sizes="(min-width: 1080px) 1080px, 100vw" className="object-cover" />
+            <Image src={post.image} alt={post.image_alt_text || ""} fill priority unoptimized sizes="(min-width: 1080px) 1080px, 100vw" className="object-cover" />
           </div></div>
         ) : null}
 
-        <div className="flex flex-wrap-reverse items-stretch">
-          <article className={`min-w-0 flex-[999_1_560px] ${px} pb-16 pt-12`}>
-            <div id="post-body" className="article max-w-[660px]" dangerouslySetInnerHTML={{ __html: html }} />
+        {/* Body and contents sit together as one centred block, so the contents list stays close to the text it maps. */}
+        <div className={`${px} grid gap-x-14 pb-16 pt-12 lg:grid-cols-[minmax(0,760px)_260px] lg:justify-between xl:justify-start`}>
+          <article className="min-w-0">
+            {headings.length > 0 && (
+              <details className="toc-box mb-10 lg:hidden">
+                <summary>
+                  <span>On this page</span>
+                  <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden>
+                    <path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
+                  </svg>
+                </summary>
+                <ol>
+                  {headings.map((h) => (
+                    <li key={h.id} className={h.depth === 3 ? "sub" : undefined}>
+                      <a href={`#${h.id}`}>{h.text}</a>
+                    </li>
+                  ))}
+                </ol>
+              </details>
+            )}
+            <div id="post-body" className="article" dangerouslySetInnerHTML={{ __html: html }} />
             <CodeCopy containerId="post-body" />
             {post.tags.length > 0 && (
               <ul aria-label="Topics" className="mt-12 flex flex-wrap gap-2">
@@ -80,7 +98,7 @@ export default function ArticleView({
             )}
           </article>
           {headings.length > 0 && (
-            <aside className="hidden flex-[1_1_220px] pb-6 pr-[clamp(20px,7vw,100px)] pt-12 lg:block">
+            <aside className="hidden lg:block">
               <Toc headings={headings} />
             </aside>
           )}
