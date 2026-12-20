@@ -2,6 +2,8 @@
 
 import { useState, type FormEvent } from "react"
 
+const TOPICS = ["A job or role", "A project", "Just saying hi"]
+
 type Status = { kind: "idle" } | { kind: "sending" } | { kind: "sent" } | { kind: "error"; message: string }
 
 export default function ContactForm() {
@@ -16,7 +18,7 @@ export default function ContactForm() {
       const res = await fetch("/api/contact", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...data, subject: `Website message from ${data.name}` }),
+        body: JSON.stringify({ ...data, subject: `${data.topic || "Website message"}, from ${data.name}` }),
       })
       const result = await res.json().catch(() => ({}))
       if (!res.ok) {
@@ -58,7 +60,18 @@ export default function ContactForm() {
       <p className="slab text-[30px] font-bold">
         Write to me<span className="dot">.</span>
       </p>
-      <div className="mt-6 grid gap-4 sm:grid-cols-2">
+      <fieldset className="mt-6">
+        <legend className="fl">What&apos;s it about?</legend>
+        <div className="chips mt-1">
+          {TOPICS.map((t, i) => (
+            <label key={t} className="chip">
+              <input type="radio" name="topic" value={t} defaultChecked={i === 0} />
+              <span>{t}</span>
+            </label>
+          ))}
+        </div>
+      </fieldset>
+      <div className="mt-5 grid gap-4 sm:grid-cols-2">
         <label>
           <span className="fl">Your name</span>
           <input name="name" required maxLength={255} autoComplete="name" className="field" />
@@ -75,6 +88,9 @@ export default function ContactForm() {
       <div className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-3">
         <button type="submit" className="pbtn" disabled={status.kind === "sending"}>
           {status.kind === "sending" ? "Sending…" : "Send message"}
+          <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden>
+            <path d="M4 12 20 4l-6 16-3-7z" fill="none" stroke="currentColor" strokeWidth="2.3" strokeLinejoin="round" strokeLinecap="round" />
+          </svg>
         </button>
         <p aria-live="polite" className="text-sm font-medium text-[var(--s-line)]">
           {status.kind === "error" && status.message}

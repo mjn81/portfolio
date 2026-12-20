@@ -2,6 +2,7 @@ import Link from "next/link"
 import Image from "next/image"
 import type { CSSProperties, ReactNode } from "react"
 import ContactForm from "@/components/site/contact-form"
+import ContactLinks from "@/components/site/contact-links"
 import Portrait from "@/components/site/portrait"
 import { ACADEMIC, EXPERIENCE, PROFILE } from "@/data/profile"
 import { PROJECT_DETAILS } from "@/data/project-details"
@@ -74,11 +75,14 @@ export function WhatIDo() {
   )
 }
 
+/* Covers are already compact 3200px webp files (about 100-135 KB) full of thin lines and
+   small UI text. Re-encoding them through the image optimizer added visible compression
+   artefacts, so they are served as they are and the browser scales them down. */
 export function CoverImage({ p, sizes, priority }: { p: ProjectSummary; sizes: string; priority?: boolean }) {
   return (
     <div className="cv-img">
       {p.image_url ? (
-        <Image src={p.image_url} alt={p.image_alt_text || `${p.name} cover`} fill quality={90} sizes={sizes} priority={priority} className="object-cover" />
+        <Image src={p.image_url} alt={p.image_alt_text || `${p.name} cover`} fill unoptimized sizes={sizes} priority={priority} className="object-cover" />
       ) : null}
     </div>
   )
@@ -208,22 +212,7 @@ export function LetsTalk({ as = "h2", resumeUrl }: { as?: "h1" | "h2"; resumeUrl
           <p className="slab mt-5 max-w-[460px] text-[22px] leading-[1.6] text-[var(--s-muted)]">
             Send a message with the form, or reach me directly.
           </p>
-          <div className="mt-11 flex flex-col items-start gap-[22px]">
-            <a href={`mailto:${PROFILE.email}`} className="pbtn">
-              {PROFILE.email}
-            </a>
-            <a href={PROFILE.github} target="_blank" rel="noopener noreferrer" className="pbtn">
-              GitHub
-            </a>
-            <a href={PROFILE.linkedin} target="_blank" rel="noopener noreferrer" className="pbtn">
-              LinkedIn
-            </a>
-            {resumeUrl ? (
-              <a href={resumeUrl} target="_blank" rel="noopener noreferrer" className="pbtn">
-                Download my CV
-              </a>
-            ) : null}
-          </div>
+          <ContactLinks resumeUrl={resumeUrl} />
         </div>
         <div className="boxed mr-[14px]">
           <div className="boxed-inner form-box p-6 sm:p-10">

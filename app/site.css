@@ -514,3 +514,60 @@ html.theme-anim *, html.theme-anim *::before, html.theme-anim *::after { transit
 @media (prefers-reduced-motion: reduce) {
   .av .react, .av .spin, .av .sweat { animation: none !important; }
 }
+
+/* ---------- Contact cards: the raised button, grown into a card with an icon ---------- */
+.pbtn.lcard {
+  width: 100%;
+  height: auto;
+  min-height: 72px;
+  padding: 12px 18px 12px 14px;
+  gap: 14px;
+  text-align: left;
+  white-space: normal;
+}
+.lc-ic {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: var(--s-fill);
+  color: var(--s-line);
+}
+@supports (corner-shape: squircle) { .lc-ic { border-radius: 16px; corner-shape: squircle; } }
+.lc-tx { display: flex; flex-direction: column; min-width: 0; gap: 2px; }
+.lc-label { font-size: 16px; font-weight: 600; color: var(--s-ink); }
+.lc-detail { font-size: 14px; font-weight: 500; color: var(--s-muted); overflow-wrap: anywhere; }
+.lc-end { margin-left: auto; flex: none; color: var(--s-line); display: grid; place-items: center; transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1); }
+@media (hover: hover) {
+  a.lcard:hover .lc-end { transform: translate(2px, -2px); }
+}
+/* The email line swaps to "Copied" in place, with a short blurred cross-fade. */
+.lc-swap { display: grid; }
+.lc-swap > span { grid-area: 1 / 1; transition: opacity 150ms ease-in-out, transform 150ms ease-in-out, filter 150ms ease-in-out; }
+.lc-swap > span:last-child { opacity: 0; transform: translateY(4px); filter: blur(2px); color: var(--s-line); }
+.lc-swap[data-on] > span:first-child { opacity: 0; transform: translateY(-4px); filter: blur(2px); }
+.lc-swap[data-on] > span:last-child { opacity: 1; transform: none; filter: none; }
+
+/* ---------- Contact form: topic choices ---------- */
+.chips { display: flex; flex-wrap: wrap; gap: 10px; }
+.chip { position: relative; cursor: pointer; }
+.chip input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+.chip span {
+  display: inline-flex;
+  align-items: center;
+  height: 38px;
+  padding: 0 16px;
+  border: 2px solid color-mix(in srgb, var(--s-line) 45%, transparent);
+  border-radius: 999px;
+  background: var(--s-field);
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--s-muted);
+  transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
+}
+@media (hover: hover) { .chip:hover span { border-color: var(--s-line); color: var(--s-ink); } }
+.chip input:checked + span { background: var(--s-fill); border-color: var(--s-line); color: var(--s-ink); }
+.chip input:focus-visible + span { outline: 2px solid var(--s-line); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { .lc-swap > span, .lc-end, .chip span { transition: none; } }
