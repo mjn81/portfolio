@@ -588,3 +588,11 @@ html.theme-anim *, html.theme-anim *::before, html.theme-anim *::after { transit
 .toc-box a { display: flex; gap: 10px; padding: 8px 0; font-size: 15px; font-weight: 500; line-height: 1.45; color: var(--s-muted); text-decoration: none; }
 @media (hover: hover) { .toc-box a:hover { color: var(--s-ink); } }
 @media (prefers-reduced-motion: reduce) { .toc-box summary svg { transition: none; } }
+
+/* Wide screens: the post body fills the row beside the contents list, so the type grows with it. */
+@media (min-width: 1280px) { #post-body.article { font-size: 19px; } }
+@media (min-width: 1600px) { #post-body.article { font-size: 20.5px; } }
+@media (min-width: 1280px) {
+  aside nav[aria-label="On this page"] p { font-size: 15px; }
+  aside nav[aria-label="On this page"] ul { font-size: 15.5px; gap: 14px; }
+}

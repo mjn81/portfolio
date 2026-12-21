@@ -66,7 +66,7 @@ export default function ArticleView({
         ) : null}
 
         {/* Body and contents sit together as one centred block, so the contents list stays close to the text it maps. */}
-        <div className={`${px} grid gap-x-14 pb-16 pt-12 lg:grid-cols-[minmax(0,760px)_260px] lg:justify-between xl:justify-start`}>
+        <div className={`${px} grid gap-x-16 pb-16 pt-12 lg:grid-cols-[minmax(0,1fr)_280px] xl:grid-cols-[minmax(0,1fr)_320px] xl:gap-x-24`}>
           <article className="min-w-0">
             {headings.length > 0 && (
               <details className="toc-box mb-10 lg:hidden">
