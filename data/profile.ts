@@ -8,7 +8,7 @@ export const PROFILE = {
   location: "Tehran, Iran",
   email: "mjnajafiwork@gmail.com",
   github: "https://github.com/mjn81",
-  linkedin: "https://www.linkedin.com/in/mohammad-javad-najafi-670ba0235/",
+  linkedin: "https://www.linkedin.com/in/mohammadjnajafi/",
   headline: "I build software that thinks, and systems that stay up.",
   intro:
     "software and AI engineer. Go and Node.js backends, React frontends, native Android and desktop apps, and the AI that runs inside them. Six years in production.",
