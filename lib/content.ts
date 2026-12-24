@@ -1,22 +1,42 @@
 import { cache } from "react"
-import { createClient, type SupabaseClient } from "@supabase/supabase-js"
+import config from "@payload-config"
+import { getPayload, type Payload } from "payload"
+import type { Media, Post, Project, Tag, User } from "@/cms/payload-types"
+import { PROFILE } from "@/data/profile"
 import { PROJECT_DETAILS } from "@/data/project-details"
 
 /**
- * Read-only queries for the public pages, run on the server. Each returns an
- * empty result instead of throwing when Supabase is unreachable or not
- * configured, so a missing env var never takes the site down.
+ * Read-only queries for the public pages, run on the server through Payload's
+ * Local API. Each returns an empty result instead of throwing when the database
+ * is unreachable or not configured, so that never takes the site (or a build) down.
+ *
+ * The Local API skips access control, so every query here filters for published
+ * documents itself.
  */
 
-let client: SupabaseClient | null | undefined
-
-function db(): SupabaseClient | null {
-  if (client !== undefined) return client
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL
-  const key = process.env.SUPABASE_SERVICE_ROLE_KEY
-  client = url && key ? createClient(url, key, { auth: { autoRefreshToken: false, persistSession: false } }) : null
-  return client
+async function query<T>(label: string, empty: T, run: (payload: Payload) => Promise<T>): Promise<T> {
+  if (!process.env.DATABASE_URL) return empty
+  try {
+    return await run(await getPayload({ config }))
+  } catch (error) {
+    console.error(`${label}:`, error instanceof Error ? error.message : error)
+    return empty
+  }
 }
+
+const published = { _status: { equals: "published" as const } }
+
+/**
+ * The public path of an uploaded file. Payload prefixes the configured server URL;
+ * the site keeps it relative so images are same-origin on every host.
+ */
+function mediaUrl(media: number | Media | null | undefined, size?: "thumb" | "card"): string | null {
+  if (!media || typeof media !== "object") return null
+  const url = (size && media.sizes?.[size]?.url) || media.url
+  return url ? url.replace(/^https?:\/\/[^/]+(?=\/api\/media\/)/, "") : null
+}
+
+const mediaAlt = (media: number | Media | null | undefined) => (media && typeof media === "object" ? media.alt || null : null)
 
 export interface PostSummary {
   id: string
@@ -56,147 +76,128 @@ export interface ProjectSummary {
   demo_link: string | null
   github_link: string | null
   featured: boolean
+  /** Search and share fields from the CMS (SEO tab). */
+  meta_title: string | null
+  meta_description: string | null
+  og_image_url: string | null
+  updated_at: string | null
 }
 
-const toTagNames = (postTags: any): string[] =>
-  Array.isArray(postTags) ? postTags.map((pt: any) => pt?.tags?.name).filter(Boolean) : []
+const toTagNames = (tags: (number | Tag)[] | null | undefined): string[] =>
+  (tags ?? []).map((t) => (typeof t === "object" ? t.name : "")).filter(Boolean)
 
-function toSummary(row: any): PostSummary {
+const summarySelect = { slug: true, title: true, excerpt: true, publishedAt: true, readTime: true, tags: true, updatedAt: true } as const
+
+function toSummary(doc: Pick<Post, "id" | "slug" | "title" | "excerpt" | "publishedAt" | "readTime" | "tags">): PostSummary {
   return {
-    id: row.id,
-    slug: row.slug,
-    title: row.title,
-    excerpt: row.excerpt ?? null,
-    published_at: row.published_at ?? null,
-    read_time: row.read_time ?? null,
-    tags: toTagNames(row.post_tags),
+    id: String(doc.id),
+    slug: doc.slug,
+    title: doc.title,
+    excerpt: doc.excerpt || null,
+    published_at: doc.publishedAt ?? null,
+    read_time: doc.readTime || null,
+    tags: toTagNames(doc.tags),
   }
+}
+
+async function findPosts(label: string, limit: number) {
+  return query(label, [], async (payload) => {
+    const { docs } = await payload.find({
+      collection: "posts",
+      where: published,
+      sort: "-publishedAt",
+      limit,
+      depth: 1,
+      select: summarySelect,
+    })
+    return docs as Post[]
+  })
 }
 
 export async function getPublishedPosts(limit = 50): Promise<PostSummary[]> {
-  const sb = db()
-  if (!sb) return []
-  const { data, error } = await sb
-    .from("posts")
-    .select("id, slug, title, excerpt, published_at, read_time, post_tags ( tags ( name ) )")
-    .eq("status", "published")
-    .order("published_at", { ascending: false })
-    .limit(limit)
-  if (error) {
-    console.error("getPublishedPosts:", error.message)
-    return []
-  }
-  return (data ?? []).map(toSummary)
+  return (await findPosts("getPublishedPosts", limit)).map(toSummary)
 }
 
 /** Slugs and dates of every published post, for the sitemap and the feed. */
 export async function getPostsForIndex(): Promise<(PostSummary & { updated_at: string | null })[]> {
-  const sb = db()
-  if (!sb) return []
-  // "*" so a missing updated_at column cannot fail the query.
-  const { data, error } = await sb
-    .from("posts")
-    .select("*, post_tags ( tags ( name ) )")
-    .eq("status", "published")
-    .order("published_at", { ascending: false })
-    .limit(1000)
-  if (error) {
-    console.error("getPostsForIndex:", error.message)
-    return []
-  }
-  return (data ?? []).map((row: any) => ({ ...toSummary(row), updated_at: row.updated_at ?? null }))
+  return (await findPosts("getPostsForIndex", 1000)).map((doc) => ({ ...toSummary(doc), updated_at: doc.updatedAt ?? null }))
 }
 
-export const getPostBySlug = cache(async (slug: string): Promise<PostDetail | null> => {
-  const sb = db()
-  if (!sb) return null
-  const { data, error } = await sb
-    .from("posts")
-    .select("*, author:users ( name, avatar, role ), post_tags ( tags ( name ) )")
-    .eq("slug", slug)
-    .eq("status", "published")
-    .maybeSingle()
-  if (error) {
-    console.error("getPostBySlug:", error.message)
-    return null
-  }
-  if (!data) return null
-  return {
-    ...toSummary(data),
-    content: data.content ?? "",
-    image: data.image ?? null,
-    image_alt_text: data.image_alt_text ?? null,
-    meta_title: data.meta_title ?? null,
-    meta_description: data.meta_description ?? null,
-    og_image_url: data.og_image_url ?? null,
-    og_title: data.og_title ?? null,
-    og_description: data.og_description ?? null,
-    seo_keywords: data.seo_keywords ?? null,
-    seo_canonical_url: data.seo_canonical_url ?? null,
-    updated_at: data.updated_at ?? null,
-    author: data.author ?? null,
-  }
-})
-
 /**
- * Local previews without database keys can read projects from a deployed
- * copy of the site instead: set LOCAL_CONTENT_FROM (e.g. in .claude/launch.json).
- * Ignored on Vercel.
+ * Posts written before the owner had a CMS account have no author. They are the
+ * owner's; the avatar is the one the importer stored under the owner's name.
  */
-async function projectsFromDeployedSite(): Promise<any[]> {
-  const origin = process.env.LOCAL_CONTENT_FROM
-  if (!origin) return []
-  try {
-    const res = await fetch(`${origin}/api/projects`, { cache: "no-store" })
-    if (!res.ok) return []
-    const rows: any[] = await res.json()
-    return rows
-      .filter((p) => p.status === "published")
-      .sort((a, b) => (b.sort_order ?? -Infinity) - (a.sort_order ?? -Infinity))
-  } catch {
-    return []
+async function ownerByline(payload: Payload) {
+  const { docs } = await payload.find({
+    collection: "media",
+    where: { and: [{ alt: { equals: PROFILE.name } }, { legacyUrl: { exists: true } }] },
+    limit: 1,
+    depth: 0,
+  })
+  return { name: PROFILE.name as string, avatar: mediaUrl(docs[0], "thumb"), role: null }
+}
+
+async function byline(payload: Payload, author: number | User | null | undefined): Promise<PostDetail["author"]> {
+  if (!author || typeof author !== "object") return ownerByline(payload)
+  return { name: author.name || null, avatar: mediaUrl(author.avatar, "thumb"), role: author.role ?? null }
+}
+
+export const getPostBySlug = cache(async (slug: string): Promise<PostDetail | null> =>
+  query("getPostBySlug", null, async (payload) => {
+    const { docs } = await payload.find({
+      collection: "posts",
+      where: { and: [{ slug: { equals: slug } }, published] },
+      limit: 1,
+      depth: 2,
+    })
+    const doc = docs[0]
+    if (!doc) return null
+    const ogImage = mediaUrl(doc.meta?.image)
+    return {
+      ...toSummary(doc),
+      content: doc.content ?? "",
+      image: mediaUrl(doc.cover),
+      image_alt_text: mediaAlt(doc.cover),
+      meta_title: doc.meta?.title || null,
+      meta_description: doc.meta?.description || null,
+      og_image_url: ogImage,
+      og_title: null,
+      og_description: null,
+      seo_keywords: doc.keywords || null,
+      seo_canonical_url: doc.canonicalUrl || null,
+      updated_at: doc.updatedAt ?? null,
+      author: await byline(payload, doc.author),
+    }
+  }),
+)
+
+function toProject(p: Project): ProjectSummary {
+  const detail = PROJECT_DETAILS[p.slug]
+  return {
+    id: String(p.id),
+    slug: p.slug,
+    title: p.title,
+    name: detail?.name ?? p.title,
+    description: p.description ?? "",
+    image_url: detail?.cover ?? mediaUrl(p.image),
+    image_alt_text: mediaAlt(p.image),
+    tags: p.tags ?? [],
+    demo_link: p.demoLink || null,
+    github_link: p.githubLink || null,
+    featured: Boolean(p.featured),
+    meta_title: p.meta?.title || null,
+    meta_description: p.meta?.description || null,
+    og_image_url: mediaUrl(p.meta?.image),
+    updated_at: p.updatedAt ?? null,
   }
 }
 
 async function loadPublishedProjects(): Promise<ProjectSummary[]> {
-  const sb = db()
-  let data: any[] | null = null
-  if (process.env.LOCAL_CONTENT_FROM && !process.env.VERCEL) {
-    data = await projectsFromDeployedSite()
-  } else if (!sb) {
-    return []
-  } else {
-    const res = await sb
-      .from("projects")
-      .select("*")
-      .eq("status", "published")
-      .order("sort_order", { ascending: false, nullsFirst: false })
-    if (res.error) {
-      console.error("getPublishedProjects:", res.error.message)
-      return []
-    }
-    data = res.data
-  }
-  const rows = (data ?? []).map((p: any) => {
-    const slug = p.slug ?? p.id
-    const detail = PROJECT_DETAILS[slug]
-    return { p, slug, detail }
+  return query("getPublishedProjects", [], async (payload) => {
+    const { docs } = await payload.find({ collection: "projects", where: published, sort: "-sortOrder", limit: 200, depth: 1 })
+    // The site's own order first (project-details.ts), then the database's.
+    return docs.map(toProject).sort((a, b) => (PROJECT_DETAILS[a.slug]?.order ?? 99) - (PROJECT_DETAILS[b.slug]?.order ?? 99))
   })
-  // The site's own order first (project-details.ts), then the database's.
-  rows.sort((a, b) => (a.detail?.order ?? 99) - (b.detail?.order ?? 99))
-  return rows.map(({ p, slug, detail }) => ({
-    id: p.id,
-    slug,
-    title: p.title,
-    name: detail?.name ?? p.title,
-    description: p.description ?? "",
-    image_url: detail?.cover ?? p.image_url ?? null,
-    image_alt_text: p.image_alt_text ?? null,
-    tags: typeof p.tags === "string" ? p.tags.split(",").map((t: string) => t.trim()).filter(Boolean) : Array.isArray(p.tags) ? p.tags : [],
-    demo_link: p.demo_link ?? null,
-    github_link: p.github_link ?? null,
-    featured: Boolean(p.featured),
-  }))
 }
 
 /** Published projects, newest first; read once per request. */
@@ -207,6 +208,14 @@ export const getProjectBySlug = cache(async (slug: string): Promise<ProjectSumma
   const all = await getPublishedProjects()
   return all.find((p) => p.slug === slug) ?? null
 })
+
+/** The CV set in the CMS (Settings > Site settings), or undefined when none is uploaded. */
+export const getResumeUrl = cache(async (): Promise<string | undefined> =>
+  query("getResumeUrl", undefined, async (payload) => {
+    const settings = await payload.findGlobal({ slug: "site-settings", depth: 1 })
+    return mediaUrl(settings.resume) ?? undefined
+  }),
+)
 
 export function formatDate(value: string | null, style: "short" | "long" = "short") {
   if (!value) return ""

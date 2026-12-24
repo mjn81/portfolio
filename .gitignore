@@ -38,3 +38,6 @@ service-account.json
 .react-devtools
 # local secrets, never commit
 KEYSDONTPUSHTOGIT.txt
+
+# Payload uploads (MEDIA_DIR)
+/media/

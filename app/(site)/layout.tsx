@@ -8,8 +8,6 @@ import SiteShell from "@/components/site/shell"
 import { ThemeProvider, themeInitScript } from "@/components/theme-provider"
 import { Toaster } from "@/components/ui/toaster"
 import { CookieConsent } from "@/components/cookie-consent"
-import { SpeedInsights } from "@vercel/speed-insights/next"
-import { Analytics } from '@vercel/analytics/next'
 import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/lib/seo"
 
 const geist = Geist({
@@ -67,10 +65,6 @@ export const metadata: Metadata = {
     locale: 'en_US',
     type: 'website',
   },
-  alternates: {
-    canonical: '/',
-    types: { 'application/rss+xml': [{ url: '/blog/feed.xml', title: 'Writing | Mohammad Javad Najafi' }] },
-  },
   twitter: {
     card: 'summary_large_image',
     title: 'Mohammad Javad Najafi | Software and AI Engineer',
@@ -110,8 +104,6 @@ export default function RootLayout({
           <Toaster />
           <CookieConsent />
         </ThemeProvider>
-        <SpeedInsights />
-        <Analytics />
       </body>
     </html>
   )

@@ -1,23 +1,26 @@
 import type { Metadata } from "next"
 import { Heading, TimelineList, d, px } from "@/components/site/home-sections"
 import { ACADEMIC, EXPERIENCE, PROFILE, STACK } from "@/data/profile"
-import settings from "@/data/settings.json"
-import { SITE_NAME, aboutJsonLd } from "@/lib/seo"
+import { getResumeUrl } from "@/lib/content"
+import { JsonLd } from "@/components/seo/json-ld"
+import { SITE_NAME, aboutJsonLd, alternates } from "@/lib/seo"
 
 const description = `${PROFILE.intro} Where I've worked and studied, and the tools I use.`
 
 export const metadata: Metadata = {
   title: "About",
   description,
-  alternates: { canonical: "/about" },
+  alternates: alternates("/about"),
   openGraph: { title: `About | ${SITE_NAME}`, description, url: "/about", siteName: SITE_NAME, type: "profile" },
 }
 
-export default function AboutPage() {
-  const resumeUrl = settings.resumeUrl || undefined
+export const revalidate = 300
+
+export default async function AboutPage() {
+  const resumeUrl = await getResumeUrl()
   return (
     <main>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(aboutJsonLd()).replace(/</g, "\\u003c") }} />
+      <JsonLd data={aboutJsonLd()} />
       <section className={`${px} pt-10`}>
         <Heading as="h1" className="rev">About me</Heading>
         <div className="site-rule rev mt-7" style={d(60)} />

@@ -4,7 +4,7 @@ import ArticleView from "@/components/site/article-view"
 import { PROFILE } from "@/data/profile"
 import { getPostBySlug, getPublishedPosts } from "@/lib/content"
 import { JsonLd } from "@/components/seo/json-ld"
-import { OG_IMAGE, SITE_NAME, SITE_URL, postDescription, postJsonLd } from "@/lib/seo"
+import { OG_IMAGE, SITE_NAME, SITE_URL, alternates, postDescription, postJsonLd } from "@/lib/seo"
 
 export const revalidate = 300
 
@@ -21,11 +21,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const author = post.author?.name || PROFILE.name
   const keywords = post.seo_keywords ? post.seo_keywords.split(",").map((k) => k.trim()).filter(Boolean) : post.tags
   return {
-    title,
+    // An SEO title that already names the author is used as written.
+    title: title.includes(SITE_NAME) ? { absolute: title } : title,
     description,
     keywords,
     authors: [{ name: author, url: SITE_URL }],
-    alternates: { canonical: post.seo_canonical_url || `/blog/${slug}` },
+    alternates: alternates(post.seo_canonical_url || `/blog/${slug}`),
     openGraph: {
       type: "article",
       title: post.og_title || title,

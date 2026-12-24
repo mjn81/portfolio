@@ -4,7 +4,7 @@ import ProjectView from "@/components/site/project-view"
 import { JsonLd } from "@/components/seo/json-ld"
 import { PROJECT_DETAILS } from "@/data/project-details"
 import { getProjectBySlug, getPublishedProjects } from "@/lib/content"
-import { OG_IMAGE, SITE_NAME, projectJsonLd, summarize } from "@/lib/seo"
+import { OG_IMAGE, SITE_NAME, alternates, projectJsonLd, summarize } from "@/lib/seo"
 
 export const revalidate = 300
 
@@ -21,17 +21,19 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!project) return { title: "Project not found", robots: { index: false, follow: true } }
 
   const detail = PROJECT_DETAILS[project.slug]
-  const description = detail?.summary || summarize(project.description) || `${project.title}, a project by ${SITE_NAME}.`
-  const image = project.image_url || OG_IMAGE
+  const name = project.meta_title || project.name
+  const description = project.meta_description || detail?.summary || summarize(project.description) || `${project.title}, a project by ${SITE_NAME}.`
+  const socialTitle = name.includes(SITE_NAME) ? name : `${name} | ${SITE_NAME}`
+  const image = project.og_image_url || project.image_url || OG_IMAGE
   const alt = project.image_alt_text || project.title
   return {
-    title: project.name,
+    title: name.includes(SITE_NAME) ? { absolute: name } : name,
     description,
     keywords: project.tags,
-    alternates: { canonical: `/projects/${project.slug}` },
+    alternates: alternates(`/projects/${project.slug}`),
     openGraph: {
       type: "website",
-      title: `${project.name} | ${SITE_NAME}`,
+      title: socialTitle,
       description,
       url: `/projects/${project.slug}`,
       siteName: SITE_NAME,
@@ -40,7 +42,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     },
     twitter: {
       card: "summary_large_image",
-      title: `${project.name} | ${SITE_NAME}`,
+      title: socialTitle,
       description,
       images: [{ url: image, alt }],
     },
