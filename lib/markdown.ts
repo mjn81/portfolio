@@ -46,10 +46,12 @@ export function renderMarkdown(source: string): { html: string; headings: Headin
         const text = stripTags(inner)
         const base = slugify(text)
         const n = used.get(base) ?? 0
+        // The page's title is its one <h1>; a "#" heading in the body becomes a section.
+        const depth = Math.max(token.depth, 2)
         used.set(base, n + 1)
         const id = n ? `${base}-${n}` : base
-        if (token.depth === 2 || token.depth === 3) headings.push({ id, text, depth: token.depth })
-        return `<h${token.depth} id="${id}">${inner}</h${token.depth}>\n`
+        if (depth === 2 || depth === 3) headings.push({ id, text, depth })
+        return `<h${depth} id="${id}">${inner}</h${depth}>\n`
       },
       code(token: Tokens.Code) {
         const lang = (token.lang || "").split(/\s+/)[0]

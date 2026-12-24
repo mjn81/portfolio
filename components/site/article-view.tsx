@@ -61,7 +61,7 @@ export default function ArticleView({
 
         {post.image ? (
           <div className={`${px}`}><div className="relative aspect-[2/1] border-2 border-primary bg-muted">
-            <Image src={post.image} alt={post.image_alt_text || ""} fill priority unoptimized sizes="(min-width: 1080px) 1080px, 100vw" className="object-cover" />
+            <Image src={post.image} alt={post.image_alt_text || post.title} fill priority unoptimized sizes="(min-width: 1080px) 1080px, 100vw" className="object-cover" />
           </div></div>
         ) : null}
 

@@ -2,7 +2,7 @@ import { ACADEMIC, BOOK, EXPERIENCE, PROFILE } from "@/data/profile"
 import type { PostDetail, PostSummary } from "@/lib/content"
 
 /** Absolute origin used in canonical URLs, the sitemap, the feed and structured data. */
-export const SITE_URL = (process.env.NEXT_PUBLIC_BASE_URL || "https://mnajafi.com").replace(/\/$/, "")
+export const SITE_URL = (process.env.NEXT_PUBLIC_SERVER_URL || "https://mnajafi.com").replace(/\/$/, "")
 
 export const SITE_NAME = PROFILE.name
 export const SITE_DESCRIPTION =
@@ -10,10 +10,19 @@ export const SITE_DESCRIPTION =
 export const BLOG_TITLE = "Writing on backend systems and AI in production"
 export const BLOG_DESCRIPTION =
   "Notes on backend systems, AI in production, and the work in between, by Mohammad Javad Najafi."
-/** The generated share image (app/opengraph-image.tsx). */
-export const OG_IMAGE = "/opengraph-image"
+/** The default share image (app/(site)/og.png). */
+export const OG_IMAGE = "/og.png"
 
 export const absolute = (path: string) => (/^https?:\/\//.test(path) ? path : `${SITE_URL}${path.startsWith("/") ? "" : "/"}${path}`)
+
+/**
+ * A page's canonical URL plus the feed link. A page's `alternates` replaces the layout's
+ * whole object, so every page builds it here to keep the RSS <link>.
+ */
+export const alternates = (canonical: string) => ({
+  canonical,
+  types: { "application/rss+xml": [{ url: "/blog/feed.xml", title: `Writing | ${SITE_NAME}` }] },
+})
 
 const PERSON_ID = `${SITE_URL}/#person`
 const WEBSITE_ID = `${SITE_URL}/#website`
@@ -188,7 +197,7 @@ export function projectJsonLd(
       },
       breadcrumbs([
         { name: "Home", path: "/" },
-        { name: "Projects", path: "/#projects" },
+        { name: "Projects", path: "/#work" },
         { name: project.title, path: `/projects/${project.slug}` },
       ]),
       personJsonLd(),
