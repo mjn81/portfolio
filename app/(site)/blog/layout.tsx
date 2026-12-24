@@ -1,6 +1,6 @@
 import type { Metadata } from "next"
 import type { ReactNode } from "react"
-import { BLOG_DESCRIPTION, BLOG_TITLE, SITE_NAME } from "@/lib/seo"
+import { BLOG_DESCRIPTION, BLOG_TITLE, SITE_NAME, alternates } from "@/lib/seo"
 
 export const metadata: Metadata = {
   title: BLOG_TITLE,
@@ -9,10 +9,7 @@ export const metadata: Metadata = {
     "Mohammad Javad Najafi", "software engineering blog", "AI engineering", "backend systems",
     "RAG", "LLM in production", "Go", "Node.js", "system design", "machine learning",
   ],
-  alternates: {
-    canonical: "/blog",
-    types: { "application/rss+xml": [{ url: "/blog/feed.xml", title: `Writing | ${SITE_NAME}` }] },
-  },
+  alternates: alternates("/blog"),
   openGraph: {
     title: `${BLOG_TITLE} | ${SITE_NAME}`,
     description: BLOG_DESCRIPTION,
