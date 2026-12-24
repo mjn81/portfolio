@@ -4,6 +4,8 @@ import React, { useState } from 'react'
 
 type Day = { date: string; visitors: number; views: number }
 
+const plural = (n: number, one: string, many: string) => (n === 1 ? one : many)
+
 const day = (iso: string, style: 'short' | 'long' = 'short') =>
   new Date(`${iso}T12:00:00Z`).toLocaleDateString('en-GB', style === 'long' ? { weekday: 'short', day: 'numeric', month: 'short' } : { day: 'numeric', month: 'short' })
 
@@ -11,7 +13,7 @@ const day = (iso: string, style: 'short' | 'long' = 'short') =>
  * Visitors per day as thin bars. The line above the chart shows the 28-day totals, and the
  * hovered or focused day's numbers instead while you point at a bar.
  */
-export function TrafficChart({ days }: { days: Day[] }) {
+export function TrafficChart({ days, visitors, views }: { days: Day[]; visitors: number; views: number }) {
   const [active, setActive] = useState<number | null>(null)
   const max = Math.max(1, ...days.map((d) => d.visitors))
   // A round top for the axis: 1, 2, 5, 10, 20, 50...
@@ -29,11 +31,11 @@ export function TrafficChart({ days }: { days: Day[] }) {
       <p className="mjn-traffic__lead" aria-live="polite">
         {shown ? (
           <>
-            {day(shown.date, 'long')}: <strong>{fmt(shown.visitors)}</strong> visitors, <strong>{fmt(shown.views)}</strong> page views
+            {day(shown.date, 'long')}: <strong>{fmt(shown.visitors)}</strong> {plural(shown.visitors, 'visitor', 'visitors')}, <strong>{fmt(shown.views)}</strong> {plural(shown.views, 'page view', 'page views')}
           </>
         ) : (
           <>
-            <strong>{fmt(days.reduce((s, d) => s + d.visitors, 0))}</strong> visitors, <strong>{fmt(days.reduce((s, d) => s + d.views, 0))}</strong> page views
+            <strong>{fmt(visitors)}</strong> {plural(visitors, 'visitor', 'visitors')}, <strong>{fmt(views)}</strong> {plural(views, 'page view', 'page views')}
           </>
         )}
       </p>
@@ -57,7 +59,7 @@ export function TrafficChart({ days }: { days: Day[] }) {
                   height={H}
                   fill="transparent"
                   tabIndex={0}
-                  aria-label={`${day(d.date, 'long')}: ${d.visitors} visitors, ${d.views} page views`}
+                  aria-label={`${day(d.date, 'long')}: ${d.visitors} ${plural(d.visitors, 'visitor', 'visitors')}, ${d.views} ${plural(d.views, 'page view', 'page views')}`}
                   onMouseEnter={() => setActive(i)}
                   onFocus={() => setActive(i)}
                   onBlur={() => setActive(null)}

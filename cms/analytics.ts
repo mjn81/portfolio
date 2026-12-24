@@ -12,6 +12,8 @@ export type Traffic = {
   visitorsPrev7: number
   views7: number
   viewsPrev7: number
+  visitors28: number
+  views28: number
   days: { date: string; visitors: number; views: number }[]
   pages: { path: string; views: number }[]
   sources: { name: string; sessions: number }[]
@@ -80,7 +82,11 @@ export async function getTraffic(): Promise<TrafficResult> {
       property,
       requests: [
         {
-          dateRanges: [{ startDate: '6daysAgo', endDate: 'today', name: 'now' }, { startDate: '13daysAgo', endDate: '7daysAgo', name: 'before' }],
+          dateRanges: [
+            { startDate: '6daysAgo', endDate: 'today', name: 'now' },
+            { startDate: '13daysAgo', endDate: '7daysAgo', name: 'before' },
+            { ...last28, name: 'last28' },
+          ],
           metrics: [{ name: 'activeUsers' }, { name: 'screenPageViews' }],
         },
         { dateRanges: [last28], dimensions: [{ name: 'date' }], metrics: [{ name: 'activeUsers' }, { name: 'screenPageViews' }], orderBys: [{ dimension: { dimensionName: 'date' } }] },
@@ -95,6 +101,7 @@ export async function getTraffic(): Promise<TrafficResult> {
     const range = (name: string) => rowsOf(totals).find((r) => r.dimensionValues?.[0]?.value === name)?.metricValues
     const now = range('now')
     const before = range('before')
+    const month = range('last28')
 
     // Fill days with no visits, so the chart always has 28 bars.
     const byDate = new Map(rowsOf(daily).map((r) => [r.dimensionValues?.[0]?.value ?? '', r.metricValues]))
@@ -114,6 +121,9 @@ export async function getTraffic(): Promise<TrafficResult> {
         visitorsPrev7: num(before?.[0]?.value),
         views7: num(now?.[1]?.value),
         viewsPrev7: num(before?.[1]?.value),
+        // Unique visitors over the whole period; adding up the days would count returning visitors twice.
+        visitors28: num(month?.[0]?.value),
+        views28: num(month?.[1]?.value),
         days,
         pages: rowsOf(pages).map((r) => ({ path: r.dimensionValues?.[0]?.value || '/', views: num(r.metricValues?.[0]?.value) })),
         sources: rowsOf(sources).map((r) => ({ name: sourceName(r.dimensionValues?.[0]?.value || ''), sessions: num(r.metricValues?.[0]?.value) })),
