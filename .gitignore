@@ -36,3 +36,5 @@ service-account.json
 
 # React DevTools
 .react-devtools
+# local secrets, never commit
+KEYSDONTPUSHTOGIT.txt

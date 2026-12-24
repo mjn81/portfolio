@@ -1,16 +1,15 @@
+import { withPayload } from '@payloadcms/next/withPayload'
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  output: 'standalone',
+  poweredByHeader: false,
   images: {
     // 90 is used for project covers, which carry small UI text.
     qualities: [75, 90],
-    remotePatterns: [
-      {
-        protocol: 'https',
-        hostname: '**.supabase.co',
-      },
-    ],
+    localPatterns: [{ pathname: '/api/media/**' }, { pathname: '/**' }],
   },
-  serverExternalPackages: ['@google-analytics/data', 'jsonwebtoken', 'bcryptjs'],
+  serverExternalPackages: ['@google-analytics/data', 'sharp'],
 }
 
-export default nextConfig
+export default withPayload(nextConfig, { devBundleServerPackages: false })
