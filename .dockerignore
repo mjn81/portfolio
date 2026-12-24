@@ -1,0 +1,12 @@
+node_modules
+.next
+.git
+.env*
+media
+resumes
+business-cards
+post-drafts
+docs/screens
+KEYSDONTPUSHTOGIT.txt
+.claude
+*.tsbuildinfo
