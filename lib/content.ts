@@ -46,6 +46,10 @@ export interface PostSummary {
   published_at: string | null
   read_time: string | null
   tags: string[]
+  /** The cover for lists: a small (480w) and a larger (1200w) rendition, same image. */
+  cover_thumb?: string | null
+  cover_card?: string | null
+  cover_alt?: string | null
 }
 
 export interface PostDetail extends PostSummary {
@@ -86,9 +90,9 @@ export interface ProjectSummary {
 const toTagNames = (tags: (number | Tag)[] | null | undefined): string[] =>
   (tags ?? []).map((t) => (typeof t === "object" ? t.name : "")).filter(Boolean)
 
-const summarySelect = { slug: true, title: true, excerpt: true, publishedAt: true, readTime: true, tags: true, updatedAt: true } as const
+const summarySelect = { slug: true, title: true, excerpt: true, publishedAt: true, readTime: true, tags: true, cover: true, updatedAt: true } as const
 
-function toSummary(doc: Pick<Post, "id" | "slug" | "title" | "excerpt" | "publishedAt" | "readTime" | "tags">): PostSummary {
+function toSummary(doc: Pick<Post, "id" | "slug" | "title" | "excerpt" | "publishedAt" | "readTime" | "tags"> & Partial<Pick<Post, "cover">>): PostSummary {
   return {
     id: String(doc.id),
     slug: doc.slug,
@@ -97,6 +101,9 @@ function toSummary(doc: Pick<Post, "id" | "slug" | "title" | "excerpt" | "publis
     published_at: doc.publishedAt ?? null,
     read_time: doc.readTime || null,
     tags: toTagNames(doc.tags),
+    cover_thumb: mediaUrl(doc.cover, "thumb"),
+    cover_card: mediaUrl(doc.cover, "card"),
+    cover_alt: mediaAlt(doc.cover),
   }
 }
 

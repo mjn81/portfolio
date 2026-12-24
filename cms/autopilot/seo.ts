@@ -1,3 +1,5 @@
+import { cleanFigures, withoutFigures } from '../../lib/figures'
+
 export type Draft = {
   title: string
   slug: string
@@ -7,6 +9,8 @@ export type Draft = {
   keywords: string[]
   metaTitle: string
   metaDescription: string
+  /** The writer decided the post needs a table or a diagram; otherwise any figure is removed. */
+  figures: boolean
   content: string
 }
 
@@ -38,11 +42,15 @@ export function sanitizeMarkdown(markdown: string): string {
 }
 
 /** Checks the model's answer and makes it safe to store. Throws when there is no usable post. */
-export function cleanDraft(raw: Partial<Draft>, sourceUrl: string, sourceTitle: string, existingSlugs: string[]): Draft {
+export function cleanDraft(raw: Partial<Omit<Draft, 'figures'>> & { figures?: unknown }, sourceUrl: string, sourceTitle: string, existingSlugs: string[], figuresOverride?: boolean): Draft {
   const str = (v: unknown) => (typeof v === 'string' ? v.replace(/<[^>]*>/g, '').trim() : '')
   const title = str(raw.title)
   let content = sanitizeMarkdown(typeof raw.content === 'string' ? raw.content.replace(/^\s*# .*\n/, '') : '')
-  if (!title || content.split(/\s+/).length < 250) throw new Error('The model returned no usable post.')
+  const f = raw.figures as { needed?: unknown } | boolean | undefined
+  const figures = figuresOverride ?? (typeof f === 'boolean' ? f : f?.needed === true)
+  // Only well-formed figures, at most one table and one diagram, and none when the writer said none were needed.
+  content = cleanFigures(content, figures)
+  if (!title || withoutFigures(content).split(/\s+/).length < 250) throw new Error('The model returned no usable post.')
 
   // Internal links may only point at posts that exist.
   content = content.replace(/\[([^\]]+)\]\((\/[^)\s]*)\)/g, (all, text: string, href: string) =>
@@ -64,6 +72,7 @@ export function cleanDraft(raw: Partial<Draft>, sourceUrl: string, sourceTitle: 
     keywords,
     metaTitle: str(raw.metaTitle) || title,
     metaDescription: str(raw.metaDescription) || excerpt,
+    figures,
     content,
   })
 }
@@ -129,7 +138,7 @@ export function seoIssues(d: Draft, existingSlugs: string[]): string[] {
   const issues: string[] = []
   if (d.metaTitle.length < 30 || d.metaTitle.length > 60) issues.push(`Meta title is ${d.metaTitle.length} characters (30 to 60).`)
   if (d.metaDescription.length < 110 || d.metaDescription.length > 160) issues.push(`Meta description is ${d.metaDescription.length} characters (110 to 160).`)
-  const prose = d.content.replace(/```[\s\S]*?```/g, '')
+  const prose = withoutFigures(d.content).replace(/```[\s\S]*?```/g, '')
   const heads = [...prose.matchAll(/^##\s+(.+)$/gm)].map((m) => m[1]!)
   if (/^# /m.test(prose)) issues.push('The body has an H1.')
   if (heads.length < 2) issues.push('Fewer than two H2 headings.')
@@ -143,6 +152,5 @@ export function seoIssues(d: Draft, existingSlugs: string[]): string[] {
   }
   if (d.keywords.length < 3) issues.push(`Only ${d.keywords.length} keywords (3 to 6).`)
   if (!d.excerpt) issues.push('No excerpt.')
-  if (existingSlugs.length >= 3 && !prose.includes('](/blog/')) issues.push('No internal link to another post.')
   return issues
 }

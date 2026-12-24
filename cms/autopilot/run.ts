@@ -6,6 +6,8 @@ import { extractArticle } from './extract'
 import { fetchText } from './http'
 import { chatJson } from './openrouter'
 import { makeCover, saveCover } from './cover'
+import { checkLinks, limitLinks, rankLinkCandidates } from './links'
+import { figureShape } from '../../lib/figures'
 import { DEFAULT_VOICE, judgeSystem, repairUser, writerSystem, writerUser } from './prompts'
 import { cleanDraft, readTime, seoIssues, slugify, type Draft } from './seo'
 import { SITE_URL } from '../../lib/seo'
@@ -226,12 +228,17 @@ async function writePost(
     limit: 40,
     depth: 0,
   })
-  const slugs = published.docs.map((p) => p.slug)
+  // Only posts that share real topic words with the source are offered as links; often that is none.
+  const related = rankLinkCandidates(
+    published.docs.map((p) => ({ title: p.title, slug: p.slug, excerpt: p.excerpt, keywords: p.keywords })),
+    { title: sourceTitle, text: article.text },
+  )
+  const slugs = related.map((r) => r.path.replace(/^\/blog\//, ''))
 
   const raw = await chatJson<Partial<Draft>>({
     model: cfg.model,
     system: writerSystem(cfg.voice),
-    user: writerUser({ name: sourceName, url: item.url, title: sourceTitle, text: article.text }, published.docs),
+    user: writerUser({ name: sourceName, url: item.url, title: sourceTitle, text: article.text }, related),
     temperature: 0.6,
     maxTokens: 5_000,
   })
@@ -241,13 +248,20 @@ async function writePost(
   if (issues.length) {
     try {
       const fixedRaw = await chatJson<Partial<Draft>>({ model: cfg.model, system: writerSystem(cfg.voice), user: repairUser(draft, issues), temperature: 0.3, maxTokens: 5_000 })
-      const fixed = cleanDraft(fixedRaw, item.url, sourceTitle, slugs)
+      const fixed = cleanDraft(fixedRaw, item.url, sourceTitle, slugs, draft.figures)
       const fixedIssues = seoIssues(fixed, slugs)
       if (fixedIssues.length < issues.length) [draft, issues] = [fixed, fixedIssues]
     } catch (err) {
       payload.logger.warn(`Autopilot SEO repair: ${message(err)}`)
     }
   }
+
+  // Links: at most three, each post once, then a second reader removes any that are not a real reference.
+  draft.content = limitLinks(draft.content, related.map((r) => r.path))
+  const links = await checkLinks(cfg.model, draft.content, related, `${draft.title}. ${draft.excerpt}`)
+  draft.content = links.markdown
+  const figures = figureShape(draft.content)
+  const extraNote = [figures ? `Figures: ${figures}.` : '', links.kept || links.removed ? `Internal links: ${links.kept} kept${links.removed ? `, ${links.removed} removed as not related` : ''}.` : ''].filter(Boolean).join(' ')
 
   const tagIds: number[] = []
   for (const name of draft.tags) {
@@ -300,5 +314,5 @@ async function writePost(
     },
   })
   await setItem(payload, item.id, { status: publish ? 'published' : 'drafted', post: post.id, error: '' })
-  await notifyDraft(payload, { postId: post.id, title: draft.title, sourceName, readTime: readTime(draft.content), seoIssues: issues, published: publish, slug, cover: coverNote })
+  await notifyDraft(payload, { postId: post.id, title: draft.title, sourceName, readTime: readTime(draft.content), seoIssues: issues, published: publish, slug, cover: [coverNote, extraNote].filter(Boolean).join(' ') })
 }
