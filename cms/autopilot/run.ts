@@ -266,9 +266,9 @@ async function writePost(
   let coverNote = ''
   if (cfg.cover) {
     try {
-      const cover = await makeCover(payload, { title: draft.title, excerpt: draft.excerpt, content: draft.content }, { text: cfg.model, image: cfg.imageModel })
+      const cover = await makeCover(payload, { title: draft.title, excerpt: draft.excerpt, content: draft.content }, { image: cfg.imageModel })
       coverId = await saveCover(payload, cover, slug)
-      coverNote = `Cover: ${cover.style}${cover.tries > 1 ? ` (try ${cover.tries})` : ''}.`
+      coverNote = `Cover: ${cover.style}, meaning ${cover.meaning}/10, craft ${cover.craft}/10${cover.tries > 1 ? `, try ${cover.tries}` : ''}.`
     } catch (err) {
       coverNote = `No cover: ${message(err).slice(0, 200)}`
       payload.logger.warn(`Autopilot cover: ${message(err)}`)
