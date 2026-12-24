@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Admin people and invites</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Bitter:wght@600;700;800&family=Geist:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#6d28d9;text-decoration:none}a:hover{color:#4c1d95}
+</style>
+</helmet>
+<div style="min-height: 980px; background: #eef4f9; font-family: Geist, system-ui, sans-serif; color: #0f1b5c; box-sizing: border-box; padding: 20px">
+<div style="max-width: 1120px; margin: 0 auto; background: #ffffff; border-radius: 24px; padding: clamp(20px, 3vw, 40px); display: flex; flex-direction: column; gap: 26px">
+
+<header>
+<h1 style="margin: 0; font-family: Bitter, Georgia, serif; font-weight: 800; font-size: clamp(28px, 3vw, 38px); line-height: 1.1">People</h1>
+<p style="margin: 8px 0 0; font-size: 15px; line-height: 1.55; color: #45507e; max-width: 620px">Sign-up is closed. People get in only through an invite you send, and the link works once, for 48 hours.</p>
+</header>
+
+<section style="border: 2px solid #0f1b5c; border-radius: 20px; padding: 20px; box-shadow: 6px 6px 0 #a9dbea; display: flex; flex-direction: column; gap: 14px">
+<h2 style="margin: 0; font-size: 17px; font-weight: 600">Invite someone</h2>
+<div style="display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end">
+<label style="flex: 2 1 260px; display: flex; flex-direction: column; gap: 6px; font-size: 13.5px; font-weight: 600">Email<input type="email" placeholder="name@example.com" style="font: inherit; font-weight: 400; font-size: 15px; padding: 12px 14px; border: 2px solid #0f1b5c; border-radius: 14px; color: #0f1b5c"></label>
+<fieldset style="flex: 3 1 360px; border: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px">
+<legend style="font-size: 13.5px; font-weight: 600; padding: 0; margin-bottom: 6px">Role</legend>
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
+<label style="display: flex; flex-direction: column; gap: 2px; padding: 10px 12px; border-radius: 14px; border: 2px solid #6d28d9; background: #f5f0ff; cursor: pointer"><span style="display: flex; gap: 6px; align-items: center; font-weight: 600; font-size: 14px"><input type="radio" name="role" checked style="accent-color: #6d28d9; margin: 0">Writer</span><span style="font-size: 12px; color: #4b3a7a">Writes drafts, you publish</span></label>
+<label style="display: flex; flex-direction: column; gap: 2px; padding: 10px 12px; border-radius: 14px; border: 2px solid #d5e6ef; cursor: pointer"><span style="display: flex; gap: 6px; align-items: center; font-weight: 600; font-size: 14px"><input type="radio" name="role" style="accent-color: #6d28d9; margin: 0">Editor</span><span style="font-size: 12px; color: #45507e">Publishes any post</span></label>
+<label style="display: flex; flex-direction: column; gap: 2px; padding: 10px 12px; border-radius: 14px; border: 2px solid #d5e6ef; cursor: pointer"><span style="display: flex; gap: 6px; align-items: center; font-weight: 600; font-size: 14px"><input type="radio" name="role" style="accent-color: #6d28d9; margin: 0">Admin</span><span style="font-size: 12px; color: #45507e">Everything, people too</span></label>
+</div>
+</fieldset>
+<button style="flex: 0 0 auto; font: inherit; font-weight: 600; font-size: 15px; height: 50px; padding: 0 22px; border-radius: 14px; border: 2px solid #0f1b5c; background: #0f1b5c; color: #ffffff; box-shadow: 4px 4px 0 #6d28d9; cursor: pointer">Send invite</button>
+</div>
+</section>
+
+<section>
+<h2 style="margin: 0 0 10px; font-size: 17px; font-weight: 600">Who has access</h2>
+<div style="overflow-x: auto; border: 2px solid #e1ebf2; border-radius: 18px">
+<table style="width: 100%; min-width: 640px; border-collapse: collapse; font-size: 14px">
+<thead><tr style="text-align: left; color: #45507e; font-size: 13px"><th style="padding: 12px 16px; font-weight: 500">Name</th><th style="padding: 12px 16px; font-weight: 500">Role</th><th style="padding: 12px 16px; font-weight: 500">Status</th><th style="padding: 12px 16px; font-weight: 500">Last seen</th><th style="padding: 12px 16px"><span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Actions</span></th></tr></thead>
+<tbody>
+<tr style="border-top: 2px solid #e1ebf2"><td style="padding: 14px 16px"><span style="display: block; font-weight: 600">Mohammad Javad Najafi</span><span style="font-size: 12.5px; color: #45507e">You</span></td><td style="padding: 14px 16px">Owner</td><td style="padding: 14px 16px"><span style="font-size: 12.5px; font-weight: 600; color: #1f7a52; background: #eaf7f0; padding: 4px 10px; border-radius: 20px">Active</span></td><td style="padding: 14px 16px; color: #45507e">Now</td><td style="padding: 14px 16px"></td></tr>
+<tr style="border-top: 2px solid #e1ebf2"><td style="padding: 14px 16px"><span style="display: block; font-weight: 600">[Invited person]</span><span style="font-size: 12.5px; color: #45507e">[email]</span></td><td style="padding: 14px 16px">Writer</td><td style="padding: 14px 16px"><span style="font-size: 12.5px; font-weight: 600; color: #8a4a06; background: #fdf1e1; padding: 4px 10px; border-radius: 20px">Invite sent, 47h left</span></td><td style="padding: 14px 16px; color: #45507e">Never</td><td style="padding: 14px 16px; text-align: right; white-space: nowrap"><a href="#" style="font-weight: 500; margin-right: 14px">Resend</a><a href="#" style="font-weight: 500; color: #b42318">Cancel</a></td></tr>
+</tbody>
+</table>
+</div>
+</section>
+
+<section style="display: flex; flex-wrap: wrap; gap: 12px">
+<div style="flex: 1 1 260px; background: #f3f8fc; border-radius: 18px; padding: 16px 18px"><p style="margin: 0; font-weight: 600; font-size: 14.5px">Writers</p><p style="margin: 4px 0 0; font-size: 13.5px; line-height: 1.5; color: #45507e">Write and edit their own drafts, upload images. Can't publish, see messages or change settings.</p></div>
+<div style="flex: 1 1 260px; background: #f3f8fc; border-radius: 18px; padding: 16px 18px"><p style="margin: 0; font-weight: 600; font-size: 14.5px">Editors</p><p style="margin: 4px 0 0; font-size: 13.5px; line-height: 1.5; color: #45507e">Everything writers do, plus publish any post and manage projects and media.</p></div>
+<div style="flex: 1 1 260px; background: #f3f8fc; border-radius: 18px; padding: 16px 18px"><p style="margin: 0; font-weight: 600; font-size: 14.5px">You can also invite from Telegram</p><p style="margin: 4px 0 0; font-size: 13.5px; line-height: 1.5; color: #45507e">Send /invite to Site Desk with an email and a role.</p></div>
+</section>
+
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":980}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

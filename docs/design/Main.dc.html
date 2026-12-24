@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Telegram bot identity</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bitter:wght@400;600;700;800&family=Geist:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#6d28d9}a:hover{color:#4c1d95}
+</style>
+</helmet>
+<div style="width: 1240px; height: 940px; box-sizing: border-box; padding: 20px; background: #ffffff; font-family: Geist, system-ui, sans-serif; color: #0f1b5c">
+<div style="height: 100%; box-sizing: border-box; background: #f3f8fc; padding: 48px 52px; display: flex; gap: 48px">
+
+<div style="flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 26px">
+<div>
+<p style="margin: 0 0 8px; font-size: 14px; font-weight: 600; color: #45507e">Telegram bot</p>
+<h1 style="margin: 0; font-family: Bitter, Georgia, serif; font-weight: 800; font-size: 40px; line-height: 1.08; letter-spacing: -0.01em">Your site, in your pocket<span style="color: #3fa9bd">.</span></h1>
+<p style="margin: 12px 0 0; font-size: 16px; line-height: 1.55; color: #45507e; max-width: 520px">The bot only answers your account. Anyone else who writes to it gets one line saying it is private, and nothing more.</p>
+</div>
+
+<div>
+<h2 style="margin: 0 0 12px; font-size: 15px; font-weight: 600">Logo</h2>
+<div style="display: flex; gap: 20px; align-items: flex-end">
+<div style="display: flex; flex-direction: column; gap: 8px; align-items: center">
+<div style="width: 150px; height: 150px; border-radius: 50%; background: #0f1b5c; display: grid; place-items: center; box-shadow: 0 0 0 2px #0f1b5c, 6px 6px 0 2px #a9dbea">
+<svg width="84" height="84" viewBox="0 0 32 32" aria-hidden="true"><path d="M6 25V7L16 17L26 7V25" fill="none" stroke="#ffffff" stroke-width="2.4" stroke-linejoin="round"></path><g fill="#ffffff"><circle cx="6" cy="25" r="2.8"></circle><circle cx="6" cy="7" r="2.8"></circle><circle cx="16" cy="17" r="2.8"></circle><circle cx="26" cy="7" r="2.8"></circle></g><circle cx="26" cy="25" r="2.8" fill="#5fc3d6"></circle></svg>
+</div>
+<span style="font-size: 13px; font-weight: 600">A. Night, recommended</span>
+</div>
+<div style="display: flex; flex-direction: column; gap: 8px; align-items: center">
+<div style="width: 150px; height: 150px; border-radius: 50%; background: #f3f8fc; display: grid; place-items: center; box-shadow: 0 0 0 2px #0f1b5c, 6px 6px 0 2px #a9dbea; overflow: hidden; position: relative">
+<div style="position: absolute; right: 0; top: 0; bottom: 0; width: 34px; background: repeating-linear-gradient(-45deg, #a9dbea 0 6px, transparent 6px 14px)"></div>
+<svg width="84" height="84" viewBox="0 0 32 32" aria-hidden="true" style="position: relative"><path d="M6 25V7L16 17L26 7V25" fill="none" stroke="#0f1b5c" stroke-width="2.4" stroke-linejoin="round"></path><g fill="#0f1b5c"><circle cx="6" cy="25" r="2.8"></circle><circle cx="6" cy="7" r="2.8"></circle><circle cx="16" cy="17" r="2.8"></circle><circle cx="26" cy="7" r="2.8"></circle></g><circle cx="26" cy="25" r="2.8" fill="#6d28d9"></circle></svg>
+</div>
+<span style="font-size: 13px; font-weight: 600">B. Day, like card D1</span>
+</div>
+<div style="display: flex; flex-direction: column; gap: 10px; margin-left: 8px">
+<span style="font-size: 12px; color: #45507e">In the chat list</span>
+<div style="display: flex; gap: 10px; align-items: center">
+<div style="width: 44px; height: 44px; border-radius: 50%; background: #0f1b5c; display: grid; place-items: center"><svg width="26" height="26" viewBox="0 0 32 32" aria-hidden="true"><path d="M6 25V7L16 17L26 7V25" fill="none" stroke="#fff" stroke-width="2.6" stroke-linejoin="round"></path><g fill="#fff"><circle cx="6" cy="25" r="3"></circle><circle cx="6" cy="7" r="3"></circle><circle cx="16" cy="17" r="3"></circle><circle cx="26" cy="7" r="3"></circle></g><circle cx="26" cy="25" r="3" fill="#5fc3d6"></circle></svg></div>
+<div style="width: 44px; height: 44px; border-radius: 50%; background: #f3f8fc; box-shadow: inset 0 0 0 1px #d5e6ef; display: grid; place-items: center"><svg width="26" height="26" viewBox="0 0 32 32" aria-hidden="true"><path d="M6 25V7L16 17L26 7V25" fill="none" stroke="#0f1b5c" stroke-width="2.6" stroke-linejoin="round"></path><g fill="#0f1b5c"><circle cx="6" cy="25" r="3"></circle><circle cx="6" cy="7" r="3"></circle><circle cx="16" cy="17" r="3"></circle><circle cx="26" cy="7" r="3"></circle></g><circle cx="26" cy="25" r="3" fill="#6d28d9"></circle></svg></div>
+</div>
+</div>
+</div>
+</div>
+
+<div>
+<h2 style="margin: 0 0 12px; font-size: 15px; font-weight: 600">Name</h2>
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px">
+<div style="background: #ffffff; border: 2px solid #0f1b5c; border-radius: 14px; padding: 14px 16px; box-shadow: 4px 4px 0 #6d28d9">
+<p style="margin: 0; font-family: Bitter, Georgia, serif; font-weight: 700; font-size: 18px">Site Desk</p>
+<p style="margin: 6px 0 0; font-size: 12.5px; color: #45507e; line-height: 1.4">Recommended. Short, reads well in the chat list.</p>
+</div>
+<div style="background: #ffffff; border: 2px solid #d5e6ef; border-radius: 14px; padding: 14px 16px">
+<p style="margin: 0; font-family: Bitter, Georgia, serif; font-weight: 700; font-size: 18px">Javad's Desk</p>
+<p style="margin: 6px 0 0; font-size: 12.5px; color: #45507e; line-height: 1.4">Personal, uses your name.</p>
+</div>
+<div style="background: #ffffff; border: 2px solid #d5e6ef; border-radius: 14px; padding: 14px 16px">
+<p style="margin: 0; font-family: Bitter, Georgia, serif; font-weight: 700; font-size: 18px">MJN Studio</p>
+<p style="margin: 6px 0 0; font-size: 12.5px; color: #45507e; line-height: 1.4">Matches the M logo.</p>
+</div>
+</div>
+<p style="margin: 10px 0 0; font-size: 12.5px; color: #45507e">The username stays @mnajafi_site_bot. Telegram can't rename a username after creation, only the shown name.</p>
+</div>
+
+<div style="display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px">
+<div>
+<h2 style="margin: 0 0 8px; font-size: 15px; font-weight: 600">About (profile line)</h2>
+<p style="margin: 0; background: #ffffff; border-radius: 12px; padding: 12px 14px; font-size: 14px; line-height: 1.5">Private desk for Mohammad Javad's portfolio. It only answers its owner.</p>
+</div>
+<div>
+<h2 style="margin: 0 0 8px; font-size: 15px; font-weight: 600">Description (empty chat)</h2>
+<p style="margin: 0; background: #ffffff; border-radius: 12px; padding: 12px 14px; font-size: 14px; line-height: 1.5">Messages from the contact form, blog drafts to approve, posts, people and the CV, all from Telegram. This bot is private and only works for its owner.</p>
+</div>
+</div>
+</div>
+
+<div style="width: 420px; flex: 0 0 420px; background: #17212b; border-radius: 22px; padding: 0; overflow: hidden; display: flex; flex-direction: column; box-shadow: 0 0 0 2px #0f1b5c">
+<div style="display: flex; align-items: center; gap: 12px; padding: 14px 16px; background: #1f2c3a">
+<div style="width: 40px; height: 40px; border-radius: 50%; background: #0f1b5c; display: grid; place-items: center; box-shadow: 0 0 0 1px #34495e"><svg width="24" height="24" viewBox="0 0 32 32" aria-hidden="true"><path d="M6 25V7L16 17L26 7V25" fill="none" stroke="#fff" stroke-width="2.6" stroke-linejoin="round"></path><g fill="#fff"><circle cx="6" cy="25" r="3"></circle><circle cx="6" cy="7" r="3"></circle><circle cx="16" cy="17" r="3"></circle><circle cx="26" cy="7" r="3"></circle></g><circle cx="26" cy="25" r="3" fill="#5fc3d6"></circle></svg></div>
+<div><p style="margin: 0; font-size: 15px; font-weight: 600; color: #ffffff">Site Desk</p><p style="margin: 2px 0 0; font-size: 12.5px; color: #8fa3b8">bot</p></div>
+</div>
+<div style="flex: 1; padding: 16px 14px; display: flex; flex-direction: column; gap: 12px; font-size: 13.5px; line-height: 1.45; color: #e7edf3">
+<div style="background: #2b3a4a; border-radius: 14px 14px 14px 4px; padding: 12px 14px; max-width: 340px">
+<p style="margin: 0 0 6px; font-weight: 600; color: #ffffff">New message from the site</p>
+<p style="margin: 0"><span style="color: #8fa3b8">From</span> [Sender name], [sender@email]</p>
+<p style="margin: 0"><span style="color: #8fa3b8">About</span> A job or role</p>
+<p style="margin: 8px 0 0">"[First lines of the message, up to about 300 characters, then a link to read the rest]"</p>
+</div>
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; max-width: 360px">
+<span style="background: #2b3a4a; border-radius: 10px; padding: 9px 4px; text-align: center; font-size: 12.5px; font-weight: 500; color: #8ed1ff">Reply</span>
+<span style="background: #2b3a4a; border-radius: 10px; padding: 9px 4px; text-align: center; font-size: 12.5px; font-weight: 500; color: #8ed1ff">Open</span>
+<span style="background: #2b3a4a; border-radius: 10px; padding: 9px 4px; text-align: center; font-size: 12.5px; font-weight: 500; color: #8ed1ff">Spam</span>
+</div>
+<div style="background: #2b3a4a; border-radius: 14px 14px 14px 4px; padding: 12px 14px; max-width: 340px">
+<p style="margin: 0 0 6px; font-weight: 600; color: #ffffff">Draft ready: [Post title]</p>
+<p style="margin: 0">From [source site]. About 6 min read, SEO check passed. Cover image attached.</p>
+</div>
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; max-width: 360px">
+<span style="background: #2b3a4a; border-radius: 10px; padding: 9px 4px; text-align: center; font-size: 12.5px; font-weight: 500; color: #8ed1ff">Publish</span>
+<span style="background: #2b3a4a; border-radius: 10px; padding: 9px 4px; text-align: center; font-size: 12.5px; font-weight: 500; color: #8ed1ff">Preview</span>
+<span style="background: #2b3a4a; border-radius: 10px; padding: 9px 4px; text-align: center; font-size: 12.5px; font-weight: 500; color: #8ed1ff">Reject</span>
+</div>
+<div style="align-self: flex-end; background: #2f6ea5; border-radius: 14px 14px 4px 14px; padding: 9px 13px; color: #ffffff">/menu</div>
+<div style="background: #2b3a4a; border-radius: 14px 14px 14px 4px; padding: 12px 14px; max-width: 340px">
+<p style="margin: 0 0 8px; font-weight: 600; color: #ffffff">What do you want to do?</p>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px">
+<span style="background: #3a4b5d; border-radius: 9px; padding: 8px 6px; text-align: center; color: #e7edf3">Inbox</span>
+<span style="background: #3a4b5d; border-radius: 9px; padding: 8px 6px; text-align: center; color: #e7edf3">Drafts</span>
+<span style="background: #3a4b5d; border-radius: 9px; padding: 8px 6px; text-align: center; color: #e7edf3">Posts</span>
+<span style="background: #3a4b5d; border-radius: 9px; padding: 8px 6px; text-align: center; color: #e7edf3">Autopilot</span>
+<span style="background: #3a4b5d; border-radius: 9px; padding: 8px 6px; text-align: center; color: #e7edf3">Invite someone</span>
+<span style="background: #3a4b5d; border-radius: 9px; padding: 8px 6px; text-align: center; color: #e7edf3">Update CV</span>
+<span style="background: #3a4b5d; border-radius: 9px; padding: 8px 6px; text-align: center; color: #e7edf3">Site stats</span>
+<span style="background: #3a4b5d; border-radius: 9px; padding: 8px 6px; text-align: center; color: #e7edf3">Settings</span>
+</div>
+</div>
+</div>
+</div>
+
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1240,"height":940}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>
