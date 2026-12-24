@@ -1,6 +1,8 @@
 import { Marked, type Tokens } from "marked"
 import hljs from "highlight.js"
 import sanitizeHtml from "sanitize-html"
+import { diagramHtml } from "./diagram-html"
+import { parseDiagram, type Diagram } from "./figures"
 
 export interface Heading {
   id: string
@@ -35,8 +37,49 @@ function slugify(text: string) {
  * outline; code blocks get a header with the language and a copy button
  * (wired up on the client by <CodeCopy />).
  */
+/**
+ * Pulls well-formed :::diagram blocks out of the Markdown (never inside code) and leaves a placeholder for each.
+ * A malformed block stays as it is, so nothing a writer typed disappears.
+ */
+function takeDiagrams(source: string): { md: string; diagrams: Diagram[] } {
+  const lines = source.replace(/\r\n?/g, "\n").split("\n")
+  const out: string[] = []
+  const diagrams: Diagram[] = []
+  let fence: string | null = null
+  for (let i = 0; i < lines.length; i++) {
+    const f = lines[i].match(/^\s*(```|~~~)/)?.[1]
+    if (fence || f) {
+      if (f && (!fence || f === fence)) fence = fence ? null : f
+      out.push(lines[i])
+      continue
+    }
+    if (/^\s*:::\s*diagram\b/i.test(lines[i])) {
+      let end = i + 1
+      while (end < lines.length && !/^\s*:::\s*$/.test(lines[end])) end++
+      const d = end < lines.length ? parseDiagram(lines.slice(i + 1, end)) : null
+      if (d) {
+        out.push("", `<div data-fig="${diagrams.length}"></div>`, "")
+        diagrams.push(d)
+        i = end
+        continue
+      }
+    }
+    out.push(lines[i])
+  }
+  return { md: out.join("\n"), diagrams }
+}
+
+/** Tables scroll sideways on their own; a bold line straight above one is its caption. */
+const wrapTables = (html: string) =>
+  html.replace(/(?:<p><strong>([^<]{1,120})<\/strong>:?<\/p>\s*)?<table>([\s\S]*?)<\/table>/g, (_, caption: string | undefined, inner: string) =>
+    caption
+      ? `<figure class="fig fig--table"><figcaption>${caption}</figcaption><div class="fig-scroll"><table>${inner}</table></div></figure>`
+      : `<div class="fig-scroll"><table>${inner}</table></div>`,
+  )
+
 export function renderMarkdown(source: string): { html: string; headings: Heading[] } {
   const headings: Heading[] = []
+  const { md, diagrams } = takeDiagrams(source)
   const used = new Map<string, number>()
 
   const marked = new Marked({ gfm: true })
@@ -66,7 +109,7 @@ export function renderMarkdown(source: string): { html: string; headings: Headin
     },
   })
 
-  const raw = marked.parse(source, { async: false }) as string
+  const raw = marked.parse(md, { async: false }) as string
   // Post bodies can come from writers and the autopilot: keep formatting, drop scripts, handlers and odd URLs.
   const html = sanitizeHtml(raw, {
     allowedTags: sanitizeHtml.defaults.allowedTags.concat(["img", "h1", "h2", "button", "span", "figure", "figcaption", "picture", "source", "details", "summary", "del", "ins", "sup", "sub", "kbd", "mark"]),
@@ -84,5 +127,7 @@ export function renderMarkdown(source: string): { html: string; headings: Headin
     allowProtocolRelative: false,
     transformTags: { a: (tag, attribs) => ({ tagName: "a", attribs: attribs.target === "_blank" ? { ...attribs, rel: "noopener noreferrer" } : attribs }) },
   })
-  return { html, headings }
+  // The figures are built from escaped text after sanitising, so their SVG and inline layout survive.
+  const withFigures = wrapTables(html).replace(/<div data-fig="(\d+)"><\/div>/g, (all, n: string) => (diagrams[Number(n)] ? diagramHtml(diagrams[Number(n)]) : ""))
+  return { html: withFigures, headings }
 }
