@@ -6,6 +6,7 @@ import { buildConfig } from 'payload'
 import sharp from 'sharp'
 import { fileURLToPath } from 'url'
 
+import { autopilotJobs } from './cms/autopilot/jobs'
 import { AutopostItems } from './cms/collections/AutopostItems'
 import { BlogSources } from './cms/collections/BlogSources'
 import { Media } from './cms/collections/Media'
@@ -17,6 +18,7 @@ import { Users } from './cms/collections/Users'
 import { BlogAutopilot } from './cms/globals/BlogAutopilot'
 import { SiteSettings } from './cms/globals/SiteSettings'
 import { migrations } from './cms/migrations'
+import { startTelegramPolling } from './cms/telegram/polling'
 
 const dirname = path.dirname(fileURLToPath(import.meta.url))
 
@@ -39,6 +41,12 @@ export default buildConfig({
     prodMigrations: migrations,
   }),
   sharp,
+  // Blog autopilot (cron only when AUTOPILOT_AUTORUN=1).
+  jobs: autopilotJobs,
+  // Telegram bot long polling (only when TELEGRAM_MODE=polling).
+  onInit: async (payload) => {
+    startTelegramPolling(payload)
+  },
   plugins: [
     seoPlugin({
       collections: ['posts', 'projects'],

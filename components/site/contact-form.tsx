@@ -2,15 +2,25 @@
 
 import { useState, type FormEvent } from "react"
 
+import { AltchaField } from "./altcha-field"
+
 const TOPICS = ["A job or role", "A project", "Just saying hi"]
 
 type Status = { kind: "idle" } | { kind: "sending" } | { kind: "sent" } | { kind: "error"; message: string }
 
 export default function ContactForm() {
   const [status, setStatus] = useState<Status>({ kind: "idle" })
+  const [solution, setSolution] = useState<string | null>(null)
+  // A solution works once: bumping this mounts a fresh spam check.
+  const [round, setRound] = useState(0)
+  const newCheck = () => {
+    setSolution(null)
+    setRound((n) => n + 1)
+  }
 
   async function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
+    if (!solution) return
     const form = e.currentTarget
     const data = Object.fromEntries(new FormData(form)) as Record<string, string>
     setStatus({ kind: "sending" })
@@ -18,7 +28,7 @@ export default function ContactForm() {
       const res = await fetch("/api/contact", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...data, subject: `${data.topic || "Website message"}, from ${data.name}` }),
+        body: JSON.stringify({ ...data, altcha: solution, subject: `${data.topic || "Website message"}, from ${data.name}` }),
       })
       const result = await res.json().catch(() => ({}))
       if (!res.ok) {
@@ -31,8 +41,10 @@ export default function ContactForm() {
         throw new Error(details || result?.error || "The message didn't send. Try again, or email me directly.")
       }
       form.reset()
+      newCheck()
       setStatus({ kind: "sent" })
     } catch (err) {
+      newCheck()
       setStatus({ kind: "error", message: err instanceof Error ? err.message : "The message didn't send." })
     }
   }
@@ -83,19 +95,27 @@ export default function ContactForm() {
       </div>
       <label className="mt-4 block">
         <span className="fl">Message</span>
-        <textarea name="message" required rows={6} className="field resize-y" />
+        <textarea name="message" required rows={6} maxLength={5000} className="field resize-y" />
       </label>
-      <div className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-3">
-        <button type="submit" className="pbtn" disabled={status.kind === "sending"}>
+      {/* Honeypot: off screen and out of the tab order. Only bots fill it in. */}
+      <div className="hp" aria-hidden>
+        <label>
+          Website
+          <input name="website" tabIndex={-1} autoComplete="off" />
+        </label>
+      </div>
+      <div className="mt-7 flex flex-wrap items-center gap-x-4 gap-y-4">
+        <AltchaField key={round} onChange={setSolution} />
+        <button type="submit" className="pbtn contact-send" disabled={!solution || status.kind === "sending"}>
           {status.kind === "sending" ? "Sending…" : "Send message"}
           <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden>
             <path d="M4 12 20 4l-6 16-3-7z" fill="none" stroke="currentColor" strokeWidth="2.3" strokeLinejoin="round" strokeLinecap="round" />
           </svg>
         </button>
-        <p aria-live="polite" className="text-sm font-medium text-[var(--s-line)]">
-          {status.kind === "error" && status.message}
-        </p>
       </div>
+      <p aria-live="polite" className="mt-3 text-sm font-medium text-[var(--s-line)]">
+        {status.kind === "error" && status.message}
+      </p>
     </form>
   )
 }

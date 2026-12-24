@@ -285,6 +285,51 @@ a.boxed::before, a.boxed > * { transition: transform 350ms cubic-bezier(0.22, 1,
 .field:focus { box-shadow: 5px 5px 0 var(--s-fill); }
 /* Same squircle corners as the buttons; plain 6px rounding where corner-shape is missing. */
 @supports (corner-shape: squircle) { .field { border-radius: 16px; corner-shape: squircle; } }
+/* Contact form: the honeypot and the ALTCHA spam check (docs/design/Altcha.dc.html). */
+.hp { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
+.seal {
+  --seal-line: var(--s-line);
+  --seal-bg: var(--s-field);
+  --seal-box: var(--s-surface);
+  --seal-mark: var(--s-ink);
+  --seal-sub: var(--s-muted);
+  flex: 1 1 260px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 60px;
+  padding: 10px 16px;
+  border: 2px solid var(--seal-line);
+  border-radius: 16px;
+  background: var(--seal-bg);
+  color: var(--s-ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 200ms ease, border-color 200ms ease;
+}
+@supports (corner-shape: squircle) { .seal { border-radius: 20px; corner-shape: squircle; } }
+.seal[aria-disabled="true"] { cursor: default; }
+.seal:focus-visible { outline: 3px solid var(--s-line); outline-offset: 3px; }
+.seal[data-state="checking"] { --seal-bg: color-mix(in srgb, var(--s-line) 8%, var(--s-field)); }
+.seal[data-state="done"] { --seal-line: #1f7a52; --seal-bg: #eaf7f0; --seal-box: #1f7a52; --seal-mark: #ffffff; --seal-sub: #2c5a44; }
+.seal[data-state="error"] { --seal-line: #b42318; --seal-bg: #fdeceb; --seal-box: #b42318; --seal-mark: #ffffff; --seal-sub: #7a1d14; }
+.dark .seal[data-state="done"] { --seal-line: #4cc38a; --seal-bg: color-mix(in srgb, #4cc38a 14%, var(--s-surface)); --seal-sub: #a8e0c4; }
+.dark .seal[data-state="error"] { --seal-line: #f2766b; --seal-bg: color-mix(in srgb, #f2766b 14%, var(--s-surface)); --seal-sub: #ffc2bc; }
+.seal-box { flex: 0 0 34px; width: 34px; height: 34px; display: grid; place-items: center; border: 2px solid var(--seal-line); border-radius: 11px; background: var(--seal-box); color: var(--seal-mark); }
+.seal-text { flex: 1; display: flex; flex-direction: column; gap: 2px; line-height: 1.35; }
+.seal-title { font-size: 15px; font-weight: 600; }
+.seal-sub { font-size: 12.5px; color: var(--seal-sub); }
+.seal-brand { align-self: flex-end; font-size: 11.5px; color: var(--seal-sub); }
+.seal-spin { animation: seal-spin 0.9s linear infinite; }
+.seal-pop { animation: seal-pop 0.35s cubic-bezier(0.34, 1.36, 0.64, 1); }
+@keyframes seal-spin { to { transform: rotate(360deg); } }
+@keyframes seal-pop { from { transform: scale(0.6); opacity: 0.2; } }
+@media (prefers-reduced-motion: reduce) { .seal { transition: none; } .seal-spin, .seal-pop { animation: none; } }
+/* Send stays flat and muted until the check has passed. */
+.pbtn.contact-send:disabled { cursor: not-allowed; --lift: 0px; color: var(--s-muted); }
+.pbtn.contact-send:disabled::before { opacity: 0; }
+.pbtn.contact-send:disabled::after { background: var(--s-rule); border-color: var(--s-rule); box-shadow: none; }
 .draw-ok { stroke-dasharray: 40; animation: draw-ok 500ms 200ms cubic-bezier(0.65, 0, 0.35, 1) both; }
 @keyframes draw-ok { from { stroke-dashoffset: 40; } }
 
