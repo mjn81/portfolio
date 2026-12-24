@@ -10,6 +10,8 @@ const nextConfig = {
     localPatterns: [{ pathname: '/api/media/**' }, { pathname: '/**' }],
   },
   serverExternalPackages: ['@google-analytics/data', 'sharp'],
+  // The site and the CMS each have a root layout, so unmatched URLs need app/global-not-found.tsx.
+  experimental: { globalNotFound: true },
 }
 
 export default withPayload(nextConfig, { devBundleServerPackages: false })

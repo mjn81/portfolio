@@ -641,3 +641,10 @@ html.theme-anim *, html.theme-anim *::before, html.theme-anim *::after { transit
   aside nav[aria-label="On this page"] p { font-size: 15px; }
   aside nav[aria-label="On this page"] ul { font-size: 15.5px; gap: 14px; }
 }
+
+/* 404 and error pages: the inline drawing, and the recent-post rows on the 404. */
+.error-art { aspect-ratio: 1; }
+.error-art svg { display: block; width: 100%; height: 100%; }
+.error-post span:first-child { background: linear-gradient(currentColor, currentColor) 0 100% / 0 1.5px no-repeat; transition: background-size 250ms cubic-bezier(0.22, 1, 0.36, 1); }
+.error-post:hover span:first-child, .error-post:focus-visible span:first-child { background-size: 100% 1.5px; }
+@media (prefers-reduced-motion: reduce) { .error-post span:first-child { transition: none; } }

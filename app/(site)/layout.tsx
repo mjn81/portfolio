@@ -1,33 +1,10 @@
 import type React from "react"
 import type { Metadata, Viewport } from "next"
-import { Bitter, Geist, Geist_Mono } from "next/font/google"
 import "./globals.css"
 import "./palettes.css"
 import "./site.css"
-import SiteShell from "@/components/site/shell"
-import { ThemeProvider, themeInitScript } from "@/components/theme-provider"
-import { Toaster } from "@/components/ui/toaster"
-import { CookieConsent } from "@/components/cookie-consent"
+import SiteDocument from "@/components/site/document"
 import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/lib/seo"
-
-const geist = Geist({
-  subsets: ["latin"],
-  variable: "--font-geist",
-  display: "swap",
-})
-
-const bitter = Bitter({
-  subsets: ["latin"],
-  weight: ["400", "600", "700"],
-  variable: "--font-bitter",
-  display: "swap",
-})
-
-const geistMono = Geist_Mono({
-  subsets: ["latin"],
-  variable: "--font-geist-mono",
-  display: "swap",
-})
 
 const description = SITE_DESCRIPTION
 
@@ -89,22 +66,5 @@ export default function RootLayout({
 }: Readonly<{
   children: React.ReactNode
 }>) {
-  return (
-    <html
-      lang="en"
-      suppressHydrationWarning
-      className={`${geist.variable} ${geistMono.variable} ${bitter.variable}`}
-    >
-      <head>
-        <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
-      </head>
-      <body className="font-sans">
-        <ThemeProvider>
-          <SiteShell>{children}</SiteShell>
-          <Toaster />
-          <CookieConsent />
-        </ThemeProvider>
-      </body>
-    </html>
-  )
+  return <SiteDocument>{children}</SiteDocument>
 }
