@@ -3,6 +3,8 @@ export type Draft = {
   slug: string
   excerpt: string
   tags: string[]
+  focusKeyword: string
+  keywords: string[]
   metaTitle: string
   metaDescription: string
   content: string
@@ -49,26 +51,98 @@ export function cleanDraft(raw: Partial<Draft>, sourceUrl: string, sourceTitle: 
   if (!content.includes(`](${sourceUrl}`)) {
     content += `\n\nSource: [${sourceTitle.replace(/[[\]]/g, '')}](${sourceUrl.replace(/\(/g, '%28').replace(/\)/g, '%29')})`
   }
-  const excerpt = str(raw.excerpt).slice(0, 300)
-  return {
+  const excerpt = trimSentence(str(raw.excerpt), 300)
+  const tags = (Array.isArray(raw.tags) ? raw.tags : []).map(str).filter(Boolean).slice(0, 4)
+  const focusKeyword = str(raw.focusKeyword) || tags[0] || ''
+  const keywords = [...new Set([focusKeyword, ...(Array.isArray(raw.keywords) ? raw.keywords : []).map(str), ...tags].map((k) => k.trim()).filter(Boolean))].slice(0, 7)
+  return autoFix({
     title: title.slice(0, 120),
     slug: slugify(str(raw.slug) || title) || 'post',
     excerpt,
-    tags: (Array.isArray(raw.tags) ? raw.tags : []).map(str).filter(Boolean).slice(0, 4),
+    tags,
+    focusKeyword,
+    keywords,
     metaTitle: str(raw.metaTitle) || title,
     metaDescription: str(raw.metaDescription) || excerpt,
     content,
+  })
+}
+
+/** Trim to at most `max` characters at a word boundary, without a dangling comma or dash. */
+export function trimAtWord(s: string, max: number): string {
+  if (s.length <= max) return s
+  const cut = s.slice(0, max + 1)
+  const i = cut.lastIndexOf(' ')
+  return (i > max * 0.6 ? cut.slice(0, i) : s.slice(0, max)).replace(/[\s,;:.\-–—]+$/u, '')
+}
+
+/** Trim at the last full sentence that fits, or at a word with an ellipsis. */
+export function trimSentence(s: string, max: number): string {
+  if (s.length <= max) return s
+  const cut = s.slice(0, max)
+  const m = [...cut.matchAll(/[.!?]\s/g)].pop()
+  if (m?.index !== undefined && m.index > max * 0.5) return cut.slice(0, m.index + 1)
+  return `${trimAtWord(s, max - 1)}…`
+}
+
+/** Deterministic fixes (from Shaya): lengths, and a body H1 becomes an H2. */
+export function autoFix(d: Draft): Draft {
+  return {
+    ...d,
+    metaTitle: trimAtWord(d.metaTitle, 60),
+    metaDescription: d.metaDescription.length > 160 ? trimSentence(d.metaDescription, 158) : d.metaDescription,
+    content: d.content.replace(/^#\s+(?!#)/gm, '## '),
   }
 }
+
+const norm = (s: string) =>
+  s
+    .toLowerCase()
+    .replace(/[\p{P}\p{S}]+/gu, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+
+/** Every word of the keyword appears in the text, allowing simple endings (cache, caching). */
+export function containsKeyword(text: string, keyword: string): boolean {
+  const t = norm(text)
+  const k = norm(keyword)
+  if (!k) return false
+  if (t.includes(k)) return true
+  const words = t.split(' ')
+  return k
+    .split(' ')
+    .filter((w) => w.length > 1)
+    .every((kw) => {
+      const stem = kw.length <= 3 ? kw : kw.slice(0, Math.max(3, kw.length - 2))
+      return words.some((w) => w.startsWith(stem))
+    })
+}
+
+const firstParagraph = (md: string) =>
+  md
+    .split(/\n\s*\n/)
+    .map((b) => b.trim())
+    .find((b) => b && !/^(#{1,6}\s|[-*+]\s|\d+\.\s|```|>)/.test(b)) ?? ''
 
 /** A short list of what would hurt in search. Empty means it passed. */
 export function seoIssues(d: Draft, existingSlugs: string[]): string[] {
   const issues: string[] = []
-  if (d.metaTitle.length < 25 || d.metaTitle.length > 65) issues.push(`Meta title is ${d.metaTitle.length} characters (25 to 65).`)
-  if (d.metaDescription.length < 90 || d.metaDescription.length > 170) issues.push(`Meta description is ${d.metaDescription.length} characters (90 to 170).`)
+  if (d.metaTitle.length < 30 || d.metaTitle.length > 60) issues.push(`Meta title is ${d.metaTitle.length} characters (30 to 60).`)
+  if (d.metaDescription.length < 110 || d.metaDescription.length > 160) issues.push(`Meta description is ${d.metaDescription.length} characters (110 to 160).`)
   const prose = d.content.replace(/```[\s\S]*?```/g, '')
+  const heads = [...prose.matchAll(/^##\s+(.+)$/gm)].map((m) => m[1]!)
   if (/^# /m.test(prose)) issues.push('The body has an H1.')
-  if ((prose.match(/^## /gm) ?? []).length < 2) issues.push('Fewer than two H2 headings.')
+  if (heads.length < 2) issues.push('Fewer than two H2 headings.')
+  const kw = d.focusKeyword
+  if (!kw) issues.push('No focus keyword.')
+  else {
+    if (!containsKeyword(d.title, kw)) issues.push(`The focus keyword "${kw}" is not in the title.`)
+    if (!containsKeyword(d.metaDescription, kw)) issues.push(`The focus keyword "${kw}" is not in the meta description.`)
+    if (!containsKeyword(firstParagraph(prose), kw)) issues.push(`The focus keyword "${kw}" is not in the first paragraph.`)
+    if (heads.length >= 2 && !heads.some((h) => containsKeyword(h, kw))) issues.push(`The focus keyword "${kw}" is in no H2 heading.`)
+  }
+  if (d.keywords.length < 3) issues.push(`Only ${d.keywords.length} keywords (3 to 6).`)
+  if (!d.excerpt) issues.push('No excerpt.')
   if (existingSlugs.length >= 3 && !prose.includes('](/blog/')) issues.push('No internal link to another post.')
   return issues
 }
