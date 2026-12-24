@@ -158,11 +158,9 @@ export function SelectedWork({ projects }: { projects: ProjectSummary[] }) {
   )
 }
 
-/** Jobs, then degrees, as one list. */
-export const TIMELINE = [
-  ...EXPERIENCE.map((r) => ({ when: r.period, what: `${r.title}, ${r.company}`, note: r.short })),
-  ...ACADEMIC.filter((a) => !a.place.startsWith("Book")).map((a) => ({ when: a.period, what: `${a.title}, ${a.place}`, note: "" })),
-]
+/** Jobs, and degrees (the book is listed on the About page), shown as two lists. */
+export const WORK_TIMELINE = EXPERIENCE.map((r) => ({ when: r.period, what: `${r.title}, ${r.company}`, note: r.short }))
+export const STUDY_TIMELINE = ACADEMIC.filter((a) => !a.place.startsWith("Book")).map((a) => ({ when: a.period, what: `${a.title}, ${a.place}`, note: "" }))
 
 export function TimelineList({ items }: { items: { when: string; what: string; note: string }[] }) {
   return (
@@ -195,7 +193,14 @@ export function WorkedAt({ resumeUrl }: { resumeUrl?: string }) {
             </div>
           ) : null}
         </div>
-        <TimelineList items={TIMELINE} />
+        <TimelineList items={WORK_TIMELINE} />
+      </div>
+      <div className="mt-20 grid gap-10 lg:grid-cols-[minmax(0,460px)_minmax(0,1fr)] lg:gap-20">
+        <div>
+          <Heading>Where I&apos;ve studied</Heading>
+          <div className="site-rule mt-6" />
+        </div>
+        <TimelineList items={STUDY_TIMELINE} />
       </div>
     </section>
   )
