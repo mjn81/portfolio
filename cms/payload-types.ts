@@ -856,6 +856,14 @@ export interface BlogAutopilot {
   writerModel?: string | null;
   judgeModel?: string | null;
   /**
+   * Draw a cover for every post, in a style picked at random.
+   */
+  generateCover?: boolean | null;
+  /**
+   * OpenRouter model that draws the covers.
+   */
+  imageModel?: string | null;
+  /**
    * How posts should sound. Used in every writing prompt.
    */
   voice?: string | null;
@@ -902,6 +910,8 @@ export interface BlogAutopilotSelect<T extends boolean = true> {
   checkEveryHours?: T;
   writerModel?: T;
   judgeModel?: T;
+  generateCover?: T;
+  imageModel?: T;
   voice?: T;
   lastRunAt?: T;
   updatedAt?: T;
