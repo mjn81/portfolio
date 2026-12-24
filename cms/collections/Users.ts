@@ -1,5 +1,6 @@
 import type { CollectionConfig } from 'payload'
 import { adminField, adminOrSelf, isAdmin } from '../access'
+import { INVITE_HOURS } from '../invites'
 
 /**
  * CMS accounts. There is no public sign-up: an admin invites someone (email + role) and the
@@ -13,6 +14,19 @@ export const Users: CollectionConfig = {
     maxLoginAttempts: 5,
     lockTime: 15 * 60 * 1000,
     cookies: { sameSite: 'Strict', secure: process.env.NODE_ENV === 'production' },
+    forgotPassword: { expiration: INVITE_HOURS * 60 * 60 * 1000 },
+  },
+  hooks: {
+    // Setting a password through the invite link marks the invite as accepted.
+    afterChange: [
+      async ({ doc, previousDoc, req, operation }) => {
+        if (operation !== 'update' || !doc.invite?.sentAt || doc.invite?.acceptedAt) return doc
+        if (previousDoc?.resetPasswordToken && !doc.resetPasswordToken) {
+          await req.payload.update({ collection: 'users', id: doc.id, overrideAccess: true, req, data: { invite: { ...doc.invite, acceptedAt: new Date().toISOString() } } as never })
+        }
+        return doc
+      },
+    ],
   },
   access: {
     admin: ({ req }) => !!req.user,
