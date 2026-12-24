@@ -58,7 +58,7 @@ export async function Traffic() {
         <a href={GA_URL} target="_blank" rel="noopener">Open Google Analytics</a>
       </div>
       <div className="mjn-traffic__card">
-        <TrafficChart days={days} />
+        <TrafficChart days={days} visitors={t.data.visitors28} views={t.data.views28} />
         <div className="mjn-traffic__lists">
           <Ranked title="Top pages" unit="views" rows={pages.map((p) => ({ label: p.path, value: p.views }))} />
           <Ranked title="Where visitors came from" unit="visits" rows={sources.map((s) => ({ label: s.name, value: s.sessions }))} />
