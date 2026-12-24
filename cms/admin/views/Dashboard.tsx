@@ -6,6 +6,7 @@ import { Icon } from '../brand'
 import { ago } from '../format'
 import { DraftButtons } from './DraftButtons'
 import { Greeting } from './Greeting'
+import { Traffic, VisitorsStat } from './Traffic'
 
 type User = { id: number; name?: string | null; email: string; role?: Role; collection: 'users' }
 
@@ -50,13 +51,10 @@ export async function Dashboard({ payload, initPageResult }: AdminViewServerProp
         {unread && <Stat label="New messages" value={unread.totalDocs} href="/admin/inbox" />}
         <Stat label={editor ? 'Drafts to review' : 'Your drafts'} value={draftCount.totalDocs} href="/admin/collections/posts?where[_status][equals]=draft" violet />
         <Stat label={editor ? 'Published posts' : 'Your published posts'} value={published.totalDocs} href="/admin/collections/posts?where[_status][equals]=published" />
-        {admin && (
-          <a className="mjn-stat mjn-stat--link" href="https://analytics.google.com/" target="_blank" rel="noopener">
-            <p>Visitors</p>
-            <p>Google Analytics</p>
-          </a>
-        )}
+        {admin && <VisitorsStat />}
       </section>
+
+      {admin && <Traffic />}
 
       <div className="mjn-columns">
         {messages && (
