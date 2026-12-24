@@ -1,10 +1,10 @@
 import type { CollectionConfig } from 'payload'
-import { isAdmin } from '../access'
+import { hiddenBelow, isAdmin } from '../access'
 
 /** One item found in a source, as it moves from found to a draft post (or is skipped). */
 export const AutopostItems: CollectionConfig = {
   slug: 'autopost-items',
-  admin: { useAsTitle: 'title', defaultColumns: ['title', 'status', 'source', 'createdAt'], group: 'Autopilot' },
+  admin: { useAsTitle: 'title', defaultColumns: ['title', 'status', 'source', 'createdAt'], group: 'Autopilot', hidden: hiddenBelow('admin') },
   access: { read: isAdmin, create: isAdmin, update: isAdmin, delete: isAdmin },
   fields: [
     { name: 'title', type: 'text' },

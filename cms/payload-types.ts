@@ -225,15 +225,10 @@ export interface Media {
  */
 export interface Post {
   id: number;
-  title: string;
-  slug: string;
-  excerpt?: string | null;
-  content?: string | null;
   cover?: (number | null) | Media;
-  tags?: (number | Tag)[] | null;
-  author?: (number | null) | User;
-  publishedAt?: string | null;
-  readTime?: string | null;
+  title: string;
+  content?: string | null;
+  excerpt?: string | null;
   /**
    * Filled in by the blog autopilot.
    */
@@ -244,7 +239,6 @@ export interface Post {
   };
   canonicalUrl?: string | null;
   keywords?: string | null;
-  legacyId?: string | null;
   meta?: {
     title?: string | null;
     description?: string | null;
@@ -253,21 +247,18 @@ export interface Post {
      */
     image?: (number | null) | Media;
   };
-  updatedAt: string;
-  createdAt: string;
-  _status?: ('draft' | 'published') | null;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "tags".
- */
-export interface Tag {
-  id: number;
-  name: string;
-  slug?: string | null;
+  /**
+   * Made from the title on publishing if left empty.
+   */
+  slug: string;
+  author?: (number | null) | User;
+  publishedAt?: string | null;
+  tags?: (number | Tag)[] | null;
+  readTime?: string | null;
   legacyId?: string | null;
   updatedAt: string;
   createdAt: string;
+  _status?: ('draft' | 'published') | null;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -307,6 +298,18 @@ export interface BlogSource {
   topics?: string[] | null;
   maxPerRun?: number | null;
   lastCheckedAt?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "tags".
+ */
+export interface Tag {
+  id: number;
+  name: string;
+  slug?: string | null;
+  legacyId?: string | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -638,15 +641,10 @@ export interface MediaSelect<T extends boolean = true> {
  * via the `definition` "posts_select".
  */
 export interface PostsSelect<T extends boolean = true> {
-  title?: T;
-  slug?: T;
-  excerpt?: T;
-  content?: T;
   cover?: T;
-  tags?: T;
-  author?: T;
-  publishedAt?: T;
-  readTime?: T;
+  title?: T;
+  content?: T;
+  excerpt?: T;
   source?:
     | T
     | {
@@ -656,7 +654,6 @@ export interface PostsSelect<T extends boolean = true> {
       };
   canonicalUrl?: T;
   keywords?: T;
-  legacyId?: T;
   meta?:
     | T
     | {
@@ -664,6 +661,12 @@ export interface PostsSelect<T extends boolean = true> {
         description?: T;
         image?: T;
       };
+  slug?: T;
+  author?: T;
+  publishedAt?: T;
+  tags?: T;
+  readTime?: T;
+  legacyId?: T;
   updatedAt?: T;
   createdAt?: T;
   _status?: T;

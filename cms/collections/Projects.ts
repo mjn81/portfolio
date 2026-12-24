@@ -1,9 +1,9 @@
 import type { CollectionConfig } from 'payload'
-import { isEditor, publishedOrStaff } from '../access'
+import { hiddenBelow, isEditor, publishedOrStaff } from '../access'
 
 export const Projects: CollectionConfig = {
   slug: 'projects',
-  admin: { useAsTitle: 'title', defaultColumns: ['title', '_status', 'featured', 'sortOrder'], group: 'Content' },
+  admin: { useAsTitle: 'title', defaultColumns: ['title', '_status', 'featured', 'sortOrder'], group: 'Content', hidden: hiddenBelow('editor') },
   versions: { drafts: true },
   access: { read: publishedOrStaff, create: isEditor, update: isEditor, delete: isEditor },
   fields: [

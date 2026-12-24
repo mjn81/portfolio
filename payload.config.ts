@@ -7,6 +7,7 @@ import sharp from 'sharp'
 import { fileURLToPath } from 'url'
 
 import { autopilotJobs } from './cms/autopilot/jobs'
+import { bootstrapOwner } from './cms/bootstrap'
 import { AutopostItems } from './cms/collections/AutopostItems'
 import { BlogSources } from './cms/collections/BlogSources'
 import { Media } from './cms/collections/Media'
@@ -27,7 +28,25 @@ export default buildConfig({
   admin: {
     user: 'users',
     importMap: { baseDir: dirname },
-    meta: { titleSuffix: ' | MJN Studio' },
+    meta: { titleSuffix: ' | MJN Studio', icons: [{ rel: 'icon', url: '/mjn-studio-icon.svg', type: 'image/svg+xml' }] },
+    components: {
+      graphics: { Logo: '@/cms/admin/graphics#Logo', Icon: '@/cms/admin/graphics#NavIcon' },
+      providers: ['@/cms/admin/AdminShell#AdminShell'],
+      beforeLogin: ['@/cms/admin/BeforeLogin#BeforeLogin'],
+      beforeNavLinks: ['@/cms/admin/Nav#Nav'],
+      afterNavLinks: ['@/cms/admin/NavNote#NavNote'],
+      views: {
+        dashboard: { Component: '@/cms/admin/views/Dashboard#Dashboard' },
+        createFirstUser: { Component: '@/cms/admin/BlockFirstUser#BlockFirstUser', path: '/create-first-user' },
+        people: { Component: '@/cms/admin/views/People#People', path: '/people', exact: true, meta: { title: 'People' } },
+        inbox: { Component: '@/cms/admin/views/Inbox#Inbox', path: '/inbox', exact: true, meta: { title: 'Inbox' } },
+      },
+    },
+  },
+  // Owner account on first start (one-time set-password link), then the Telegram long poller if enabled.
+  onInit: async (payload) => {
+    await bootstrapOwner(payload)
+    startTelegramPolling(payload)
   },
   graphQL: { disable: true },
   collections: [Users, Media, Posts, Tags, Projects, Messages, BlogSources, AutopostItems],
@@ -43,10 +62,6 @@ export default buildConfig({
   sharp,
   // Blog autopilot (cron only when AUTOPILOT_AUTORUN=1).
   jobs: autopilotJobs,
-  // Telegram bot long polling (only when TELEGRAM_MODE=polling).
-  onInit: async (payload) => {
-    startTelegramPolling(payload)
-  },
   plugins: [
     seoPlugin({
       collections: ['posts', 'projects'],

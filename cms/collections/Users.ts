@@ -1,6 +1,7 @@
 import type { CollectionConfig } from 'payload'
-import { adminField, adminOrSelf, isAdmin } from '../access'
+import { adminField, adminOrSelf, hiddenBelow, isAdmin } from '../access'
 import { INVITE_HOURS } from '../invites'
+import { acceptInvite, guardCreateOrUpdate, guardDelete, guardForgotPassword } from '../user-guards'
 
 /**
  * CMS accounts. There is no public sign-up: an admin invites someone (email + role) and the
@@ -8,7 +9,7 @@ import { INVITE_HOURS } from '../invites'
  */
 export const Users: CollectionConfig = {
   slug: 'users',
-  admin: { useAsTitle: 'email', defaultColumns: ['name', 'email', 'role'], group: 'People' },
+  admin: { useAsTitle: 'email', defaultColumns: ['name', 'email', 'role'], group: 'People', hidden: hiddenBelow('admin') },
   auth: {
     tokenExpiration: 60 * 60 * 8,
     maxLoginAttempts: 5,
@@ -17,16 +18,11 @@ export const Users: CollectionConfig = {
     forgotPassword: { expiration: INVITE_HOURS * 60 * 60 * 1000 },
   },
   hooks: {
-    // Setting a password through the invite link marks the invite as accepted.
-    afterChange: [
-      async ({ doc, previousDoc, req, operation }) => {
-        if (operation !== 'update' || !doc.invite?.sentAt || doc.invite?.acceptedAt) return doc
-        if (previousDoc?.resetPasswordToken && !doc.resetPasswordToken) {
-          await req.payload.update({ collection: 'users', id: doc.id, overrideAccess: true, req, data: { invite: { ...doc.invite, acceptedAt: new Date().toISOString() } } as never })
-        }
-        return doc
-      },
-    ],
+    beforeOperation: [guardForgotPassword],
+    beforeChange: [guardCreateOrUpdate],
+    beforeDelete: [guardDelete],
+    // Signing in for the first time (the set-password link signs the person in) accepts the invite.
+    afterLogin: [acceptInvite],
   },
   access: {
     admin: ({ req }) => !!req.user,
@@ -34,6 +30,7 @@ export const Users: CollectionConfig = {
     create: isAdmin,
     update: adminOrSelf,
     delete: isAdmin,
+    unlock: isAdmin,
   },
   fields: [
     { name: 'name', type: 'text' },
