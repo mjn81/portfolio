@@ -1,9 +1,9 @@
 import type { GlobalConfig } from 'payload'
-import { isAdmin } from '../access'
+import { hiddenBelow, isAdmin } from '../access'
 
 export const BlogAutopilot: GlobalConfig = {
   slug: 'blog-autopilot',
-  admin: { group: 'Autopilot' },
+  admin: { group: 'Autopilot', hidden: hiddenBelow('admin') },
   access: { read: isAdmin, update: isAdmin },
   fields: [
     { name: 'enabled', type: 'checkbox', defaultValue: false },
