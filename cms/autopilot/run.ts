@@ -5,8 +5,10 @@ import { canonicalUrl, onTopic, parseFeed, parseLinks, type Found } from './disc
 import { extractArticle } from './extract'
 import { fetchText } from './http'
 import { chatJson } from './openrouter'
-import { DEFAULT_VOICE, judgeSystem, writerSystem, writerUser } from './prompts'
+import { makeCover, saveCover } from './cover'
+import { DEFAULT_VOICE, judgeSystem, repairUser, writerSystem, writerUser } from './prompts'
 import { cleanDraft, readTime, seoIssues, slugify, type Draft } from './seo'
+import { SITE_URL } from '../../lib/seo'
 
 /**
  * discover -> dedupe by URL -> extract -> judge -> write -> SEO check -> draft (or publish).
@@ -60,7 +62,17 @@ export async function runAutopilot(payload: Payload, options: RunOptions = {}): 
     }
 
     await judge(payload, settings.judgeModel!, options.maxJudged ?? MAX_JUDGED_PER_RUN, result)
-    await writeBest(payload, { model: settings.writerModel!, voice: settings.voice || DEFAULT_VOICE, auto: settings.mode === 'auto' }, result)
+    await writeBest(
+      payload,
+      {
+        model: settings.writerModel!,
+        voice: settings.voice || DEFAULT_VOICE,
+        auto: settings.mode === 'auto',
+        cover: settings.generateCover !== false,
+        imageModel: settings.imageModel || 'google/gemini-nano-banana-3',
+      },
+      result,
+    )
 
     return done(
       `Run finished: ${result.found} new, ${result.judged} scored, ${result.written} post(s) written.${
@@ -171,8 +183,10 @@ async function judge(payload: Payload, model: string, max: number, result: RunRe
   }
 }
 
+type WriteConfig = { model: string; voice: string; auto: boolean; cover: boolean; imageModel: string }
+
 /** One post per run, from the best scored item, so the week's posts are spread out. */
-async function writeBest(payload: Payload, cfg: { model: string; voice: string; auto: boolean }, result: RunResult) {
+async function writeBest(payload: Payload, cfg: WriteConfig, result: RunResult) {
   const { docs } = await payload.find({
     collection: 'autopost-items',
     overrideAccess: true,
@@ -198,7 +212,7 @@ async function writeBest(payload: Payload, cfg: { model: string; voice: string; 
 async function writePost(
   payload: Payload,
   item: { id: number; url: string; title?: string | null; source?: unknown },
-  cfg: { model: string; voice: string; auto: boolean },
+  cfg: WriteConfig,
 ) {
   const article = await extractArticle(item.url)
   const sourceName = (item.source as { name?: string } | null)?.name || new URL(item.url).hostname
@@ -221,10 +235,19 @@ async function writePost(
     temperature: 0.6,
     maxTokens: 5_000,
   })
-  const draft = cleanDraft(raw, item.url, sourceTitle, slugs)
-  const issues = seoIssues(draft, slugs)
-  // In auto mode a post that fails the check still waits for a person.
-  const publish = cfg.auto && issues.length === 0
+  let draft = cleanDraft(raw, item.url, sourceTitle, slugs)
+  let issues = seoIssues(draft, slugs)
+  // One repair round, as on Shaya: the model gets its answer back with what failed. The better of the two is kept.
+  if (issues.length) {
+    try {
+      const fixedRaw = await chatJson<Partial<Draft>>({ model: cfg.model, system: writerSystem(cfg.voice), user: repairUser(draft, issues), temperature: 0.3, maxTokens: 5_000 })
+      const fixed = cleanDraft(fixedRaw, item.url, sourceTitle, slugs)
+      const fixedIssues = seoIssues(fixed, slugs)
+      if (fixedIssues.length < issues.length) [draft, issues] = [fixed, fixedIssues]
+    } catch (err) {
+      payload.logger.warn(`Autopilot SEO repair: ${message(err)}`)
+    }
+  }
 
   const tagIds: number[] = []
   for (const name of draft.tags) {
@@ -237,6 +260,22 @@ async function writePost(
 
   let slug = draft.slug
   for (let n = 2; (await payload.count({ collection: 'posts', overrideAccess: true, where: { slug: { equals: slug } } })).totalDocs; n++) slug = `${draft.slug}-${n}`
+
+  // The cover: drawn in a random style and checked by a vision model. Without one the post waits for a person.
+  let coverId: number | undefined
+  let coverNote = ''
+  if (cfg.cover) {
+    try {
+      const cover = await makeCover(payload, { title: draft.title, excerpt: draft.excerpt, content: draft.content }, { text: cfg.model, image: cfg.imageModel })
+      coverId = await saveCover(payload, cover, slug)
+      coverNote = `Cover: ${cover.style}${cover.tries > 1 ? ` (try ${cover.tries})` : ''}.`
+    } catch (err) {
+      coverNote = `No cover: ${message(err).slice(0, 200)}`
+      payload.logger.warn(`Autopilot cover: ${message(err)}`)
+    }
+  }
+  // In auto mode a post that fails the SEO check, or has no cover, still waits for a person.
+  const publish = cfg.auto && issues.length === 0 && (!cfg.cover || coverId !== undefined)
 
   const owner = (await payload.find({ collection: 'users', overrideAccess: true, where: { role: { equals: 'owner' } }, limit: 1, depth: 0 })).docs[0]
   const status = publish ? 'published' : 'draft'
@@ -252,11 +291,14 @@ async function writePost(
       tags: tagIds,
       author: owner?.id,
       readTime: readTime(draft.content),
-      meta: { title: draft.metaTitle, description: draft.metaDescription },
+      ...(coverId !== undefined ? { cover: coverId } : {}),
+      keywords: draft.keywords.join(', '),
+      canonicalUrl: `${SITE_URL}/blog/${slug}`,
+      meta: { title: draft.metaTitle, description: draft.metaDescription, ...(coverId !== undefined ? { image: coverId } : {}) },
       source: { url: item.url, name: sourceName, item: item.id },
       _status: status,
     },
   })
   await setItem(payload, item.id, { status: publish ? 'published' : 'drafted', post: post.id, error: '' })
-  await notifyDraft(payload, { postId: post.id, title: draft.title, sourceName, readTime: readTime(draft.content), seoIssues: issues, published: publish, slug })
+  await notifyDraft(payload, { postId: post.id, title: draft.title, sourceName, readTime: readTime(draft.content), seoIssues: issues, published: publish, slug, cover: coverNote })
 }

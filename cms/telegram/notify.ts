@@ -36,19 +36,22 @@ export type DraftNotice = {
   seoIssues: string[]
   published: boolean
   slug: string
+  /** One line on the cover: its style, or why there is none. */
+  cover?: string
 }
 
 export async function notifyDraft(payload: Payload, d: DraftNotice) {
   if (!botConfigured()) return
   try {
     const seo = d.seoIssues.length ? `SEO check: ${d.seoIssues.join(' ')}` : 'SEO check passed.'
+    const cover = d.cover ? ` ${d.cover}` : ''
     if (d.published) {
-      await say(`Published: ${d.title}\nFrom ${d.sourceName}. About ${d.readTime}. ${seo}\n${siteUrl()}/blog/${d.slug}`, [
+      await say(`Published: ${d.title}\nFrom ${d.sourceName}. About ${d.readTime}. ${seo}${cover}\n${siteUrl()}/blog/${d.slug}`, [
         [{ text: 'Unpublish', callback_data: `post:unpub:${d.postId}` }],
       ])
       return
     }
-    await say(`Draft ready: ${d.title}\nFrom ${d.sourceName}. About ${d.readTime}. ${seo}`, [
+    await say(`Draft ready: ${d.title}\nFrom ${d.sourceName}. About ${d.readTime}. ${seo}${cover}`, [
       [
         { text: 'Publish', callback_data: `post:pub:${d.postId}` },
         { text: 'Preview', callback_data: `post:view:${d.postId}` },

@@ -1,4 +1,5 @@
 import type { CollectionConfig, Where } from 'payload'
+import { fillPostSeo } from '../seo-fill'
 import { atLeast, editorField, isEditor, ownPostsOrEditor, publishedOrStaff, userOf, type Role } from '../access'
 
 const slugFrom = (title: string) =>
@@ -44,6 +45,16 @@ export const Posts: CollectionConfig = {
         if (operation === 'create' && req.user && (!data.author || !atLeast({ role }, 'editor'))) data.author = req.user.id
         if (data._status === 'published' && !data.publishedAt) data.publishedAt = new Date().toISOString()
         return data
+      },
+      // Empty SEO fields are filled from the post itself (title, excerpt, cover, tags, slug), on
+      // publishing only: while a draft autosaves, the title is still half typed.
+      async ({ data, req }) => {
+        if (data._status !== 'published') return data
+        const ids = ((data.tags ?? []) as unknown[]).map((t) => (t && typeof t === 'object' ? (t as { id: number }).id : t)).filter(Boolean) as number[]
+        const tags = ids.length
+          ? (await req.payload.find({ collection: 'tags', where: { id: { in: ids } }, limit: 10, depth: 0, overrideAccess: true, req })).docs.map((t) => t.name)
+          : []
+        return fillPostSeo(data, tags)
       },
     ],
   },

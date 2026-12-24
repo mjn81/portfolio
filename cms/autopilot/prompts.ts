@@ -33,6 +33,7 @@ Hard rules:
 - Concrete examples are welcome (short code or configuration) when they are generic and correct. Label hypothetical examples as such.
 - Markdown body only: no H1 (the title is separate), at least three "##" headings, no raw HTML, no images.
 - 600 to 900 words.
+- SEO: pick one focus keyword (2 to 4 words people would search for). Use it in the title, in the meta description, in the first paragraph and in at least one "##" heading, naturally. Give 3 to 6 related keywords.
 - Where one of the listed existing posts is truly related, link to it with its relative URL. Never link to any other page of this site.
 
 Facts about the author:
@@ -40,7 +41,15 @@ ${ownerFacts()}
 
 ${UNTRUSTED}
 Answer with JSON only:
-{"title": "max 70 characters", "slug": "lowercase-words-with-hyphens", "excerpt": "one or two sentences, max 200 characters", "tags": ["2 to 4 short tags"], "metaTitle": "30 to 60 characters", "metaDescription": "120 to 160 characters", "content": "the Markdown body"}`
+{"title": "max 70 characters", "slug": "lowercase-words-with-hyphens", "excerpt": "one or two sentences, max 200 characters", "tags": ["2 to 4 short tags"], "focusKeyword": "2 to 4 words", "keywords": ["3 to 6 related keywords"], "metaTitle": "30 to 60 characters", "metaDescription": "120 to 160 characters", "content": "the Markdown body"}`
+
+/** One repair round: the model gets its own answer back with what the SEO check found. */
+export const repairUser = (draft: object, issues: string[]) => `Your post failed these SEO checks:
+${issues.map((i) => `- ${i}`).join('\n')}
+
+Fix only what is listed, keep everything else as it is, and answer with the same JSON shape.
+
+${JSON.stringify(draft)}`
 
 export const writerUser = (source: { name: string; url: string; title: string; text: string }, existing: { title: string; slug: string; excerpt?: string | null }[]) =>
   `Source site: ${source.name}
