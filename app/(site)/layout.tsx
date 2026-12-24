@@ -3,6 +3,7 @@ import type { Metadata, Viewport } from "next"
 import "./globals.css"
 import "./palettes.css"
 import "./site.css"
+import "@/styles/seal.css"
 import SiteDocument from "@/components/site/document"
 import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/lib/seo"
 

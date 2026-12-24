@@ -28,11 +28,13 @@ export default buildConfig({
   admin: {
     user: 'users',
     importMap: { baseDir: dirname },
-    meta: { titleSuffix: ' | MJN Studio', icons: [{ rel: 'icon', url: '/mjn-studio-icon.svg', type: 'image/svg+xml' }] },
+    meta: { titleSuffix: ' | MJN Studio', robots: { index: false, follow: false }, icons: [{ rel: 'icon', url: '/mjn-studio-icon.svg', type: 'image/svg+xml' }] },
     components: {
       graphics: { Logo: '@/cms/admin/graphics#Logo', Icon: '@/cms/admin/graphics#NavIcon' },
       providers: ['@/cms/admin/AdminShell#AdminShell'],
       beforeLogin: ['@/cms/admin/BeforeLogin#BeforeLogin'],
+      // The robot check, moved into the form above the button (the server requires it).
+      afterLogin: ['@/cms/admin/LoginCheck#LoginCheck'],
       beforeNavLinks: ['@/cms/admin/Nav#Nav'],
       afterNavLinks: ['@/cms/admin/NavNote#NavNote'],
       views: {
