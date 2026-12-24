@@ -7,6 +7,7 @@ import { PreviewComponent as PreviewComponent_a8a977ebc872c5d5ea7ee689724c0860 }
 import { SeoChecks as SeoChecks_8283707465da1046f903695841ef171a } from '@/cms/admin/editor/SeoChecks'
 import { NavIcon as NavIcon_5111246152c0a9e613a1327e1e2ec887 } from '@/cms/admin/graphics'
 import { Logo as Logo_5111246152c0a9e613a1327e1e2ec887 } from '@/cms/admin/graphics'
+import { LoginCheck as LoginCheck_a3f858e405dcddacbfbe5ce14d6afb7a } from '@/cms/admin/LoginCheck'
 import { NavNote as NavNote_4b6906e39e0fadbe3f84a73119304ae2 } from '@/cms/admin/NavNote'
 import { BeforeLogin as BeforeLogin_db2811240dad17eb5612f93836dbea9d } from '@/cms/admin/BeforeLogin'
 import { Nav as Nav_3ace9fb8548bec0f51208a64e92f84e9 } from '@/cms/admin/Nav'
@@ -28,6 +29,7 @@ export const importMap = {
   "@/cms/admin/editor/SeoChecks#SeoChecks": SeoChecks_8283707465da1046f903695841ef171a,
   "@/cms/admin/graphics#NavIcon": NavIcon_5111246152c0a9e613a1327e1e2ec887,
   "@/cms/admin/graphics#Logo": Logo_5111246152c0a9e613a1327e1e2ec887,
+  "@/cms/admin/LoginCheck#LoginCheck": LoginCheck_a3f858e405dcddacbfbe5ce14d6afb7a,
   "@/cms/admin/NavNote#NavNote": NavNote_4b6906e39e0fadbe3f84a73119304ae2,
   "@/cms/admin/BeforeLogin#BeforeLogin": BeforeLogin_db2811240dad17eb5612f93836dbea9d,
   "@/cms/admin/Nav#Nav": Nav_3ace9fb8548bec0f51208a64e92f84e9,

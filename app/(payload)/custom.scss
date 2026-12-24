@@ -1655,3 +1655,27 @@ html[data-theme='dark'] .mjn-seo .mjn-serp p:nth-child(2) {
     background: var(--mjn-card);
   }
 }
+
+/* The robot check on the sign-in page (cms/admin/LoginCheck.tsx), on the admin's colours. */
+.mjn-login-check {
+  --s-line: var(--mjn-violet);
+  --s-field: var(--mjn-tint);
+  --s-surface: var(--mjn-card);
+  --s-ink: var(--mjn-ink);
+  --s-muted: var(--mjn-muted);
+  --s-rule: var(--mjn-line-strong);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 4px 0 20px;
+
+  .seal {
+    flex: none;
+    width: 100%;
+  }
+}
+.mjn-login-check__hint {
+  margin: 0;
+  font-size: 13px;
+  color: var(--mjn-bad);
+}

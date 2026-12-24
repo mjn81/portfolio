@@ -2,6 +2,7 @@ import type { CollectionConfig } from 'payload'
 import { adminField, adminOrSelf, hiddenBelow, isAdmin } from '../access'
 import { INVITE_HOURS } from '../invites'
 import { acceptInvite, guardCreateOrUpdate, guardDelete, guardForgotPassword } from '../user-guards'
+import { guardLogin } from '../spam/login-guard'
 
 /**
  * CMS accounts. There is no public sign-up: an admin invites someone (email + role) and the
@@ -18,7 +19,8 @@ export const Users: CollectionConfig = {
     forgotPassword: { expiration: INVITE_HOURS * 60 * 60 * 1000 },
   },
   hooks: {
-    beforeOperation: [guardForgotPassword],
+    // Sign-in needs a solved robot check and is rate limited per address (cms/spam/login-guard.ts).
+    beforeOperation: [guardForgotPassword, guardLogin],
     beforeChange: [guardCreateOrUpdate],
     beforeDelete: [guardDelete],
     // Signing in for the first time (the set-password link signs the person in) accepts the invite.

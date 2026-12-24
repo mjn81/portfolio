@@ -19,7 +19,7 @@ const COPY: Record<State, [title: string, sub: string]> = {
 /** The server accepts a solution for 10 minutes; drop it a little earlier. */
 const LIFETIME_MS = 9 * 60_000
 
-export function AltchaField({ onChange }: { onChange: (solution: string | null) => void }) {
+export function AltchaField({ onChange, done }: { onChange: (solution: string | null) => void; done?: [title: string, sub: string] }) {
   const [state, setState] = useState<State>("idle")
   const abort = useRef<AbortController | null>(null)
   const expiry = useRef<ReturnType<typeof setTimeout>>(undefined)
@@ -61,7 +61,7 @@ export function AltchaField({ onChange }: { onChange: (solution: string | null) 
     }
   }, [state])
 
-  const [title, sub] = COPY[state]
+  const [title, sub] = state === "done" && done ? done : COPY[state]
 
   return (
     <button
