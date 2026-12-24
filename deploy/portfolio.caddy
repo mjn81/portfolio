@@ -15,7 +15,11 @@ mnajafi.com {
 		-X-Powered-By
 		-Server
 	}
-	reverse_proxy portfolio-web:3000
+	# The contact form's hourly limit keys on X-Real-IP. With Cloudflare set to "DNS only" the TCP peer is the visitor.
+	# If the record is ever proxied (orange cloud), switch this to {header.CF-Connecting-IP} behind Cloudflare's ranges.
+	reverse_proxy portfolio-web:3000 {
+		header_up X-Real-IP {remote_host}
+	}
 }
 
 www.mnajafi.com {
