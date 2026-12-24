@@ -1,5 +1,6 @@
 import { Marked, type Tokens } from "marked"
 import hljs from "highlight.js"
+import sanitizeHtml from "sanitize-html"
 
 export interface Heading {
   id: string
@@ -65,6 +66,23 @@ export function renderMarkdown(source: string): { html: string; headings: Headin
     },
   })
 
-  const html = marked.parse(source, { async: false }) as string
+  const raw = marked.parse(source, { async: false }) as string
+  // Post bodies can come from writers and the autopilot: keep formatting, drop scripts, handlers and odd URLs.
+  const html = sanitizeHtml(raw, {
+    allowedTags: sanitizeHtml.defaults.allowedTags.concat(["img", "h1", "h2", "button", "span", "figure", "figcaption", "picture", "source", "details", "summary", "del", "ins", "sup", "sub", "kbd", "mark"]),
+    allowedAttributes: {
+      "*": ["id", "class", "title", "aria-label", "aria-hidden", "data-*", "lang", "dir"],
+      a: ["href", "name", "target", "rel"],
+      img: ["src", "srcset", "alt", "width", "height", "loading", "decoding"],
+      source: ["srcset", "type", "media"],
+      button: ["type"],
+      th: ["align", "colspan", "rowspan"],
+      td: ["align", "colspan", "rowspan"],
+      ol: ["start"],
+    },
+    allowedSchemes: ["http", "https", "mailto"],
+    allowProtocolRelative: false,
+    transformTags: { a: (tag, attribs) => ({ tagName: "a", attribs: attribs.target === "_blank" ? { ...attribs, rel: "noopener noreferrer" } : attribs }) },
+  })
   return { html, headings }
 }

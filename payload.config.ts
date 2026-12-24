@@ -56,6 +56,8 @@ export default buildConfig({
   typescript: { outputFile: path.resolve(dirname, 'cms/payload-types.ts') },
   db: postgresAdapter({
     pool: { connectionString: process.env.DATABASE_URL || '', max: 4 },
+    // Schema changes only through migrations (cms/migrations), in dev too, so every database matches production.
+    push: false,
     migrationDir: path.resolve(dirname, 'cms/migrations'),
     prodMigrations: migrations,
   }),
