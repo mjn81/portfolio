@@ -16,8 +16,9 @@ jobs:
           KEY: ${{ secrets.DEPLOY_SSH_KEY }}
           HOST: ${{ secrets.DEPLOY_HOST }}
           KNOWN: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+          PORT: ${{ secrets.DEPLOY_PORT }}
         run: |
           install -m 700 -d ~/.ssh
           printf '%s\n' "$KEY" > ~/.ssh/id && chmod 600 ~/.ssh/id
           printf '%s\n' "$KNOWN" > ~/.ssh/known_hosts
-          ssh -i ~/.ssh/id -o IdentitiesOnly=yes -o ServerAliveInterval=30 "deploy@$HOST" "deploy $GITHUB_SHA"
+          ssh -i ~/.ssh/id -p "${PORT:-22}" -o IdentitiesOnly=yes -o ServerAliveInterval=30 "deploy@$HOST" "deploy $GITHUB_SHA"
