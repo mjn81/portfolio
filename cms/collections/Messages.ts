@@ -1,10 +1,10 @@
 import type { CollectionConfig } from 'payload'
-import { isAdmin } from '../access'
+import { hiddenBelow, isAdmin } from '../access'
 
 /** Contact form messages. Created only by /api/contact (server side, overrideAccess). */
 export const Messages: CollectionConfig = {
   slug: 'messages',
-  admin: { useAsTitle: 'subject', defaultColumns: ['name', 'email', 'subject', 'status', 'createdAt'], group: 'Inbox' },
+  admin: { useAsTitle: 'subject', defaultColumns: ['name', 'email', 'subject', 'status', 'createdAt'], group: 'Inbox', hidden: hiddenBelow('admin') },
   access: { read: isAdmin, create: () => false, update: isAdmin, delete: isAdmin },
   fields: [
     { name: 'name', type: 'text', required: true },

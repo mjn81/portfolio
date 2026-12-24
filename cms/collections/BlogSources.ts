@@ -1,10 +1,10 @@
 import type { CollectionConfig } from 'payload'
-import { isAdmin } from '../access'
+import { hiddenBelow, isAdmin } from '../access'
 
 /** Feeds and sites the blog autopilot reads. */
 export const BlogSources: CollectionConfig = {
   slug: 'blog-sources',
-  admin: { useAsTitle: 'name', defaultColumns: ['name', 'kind', 'enabled'], group: 'Autopilot' },
+  admin: { useAsTitle: 'name', defaultColumns: ['name', 'kind', 'enabled'], group: 'Autopilot', hidden: hiddenBelow('admin') },
   access: { read: isAdmin, create: isAdmin, update: isAdmin, delete: isAdmin },
   fields: [
     { name: 'name', type: 'text', required: true },
