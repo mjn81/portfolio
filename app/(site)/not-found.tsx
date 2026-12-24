@@ -1,7 +1,6 @@
 import type { Metadata } from "next"
 import Link from "next/link"
 import { ErrorLayout, PageLink } from "@/components/site/error-views"
-import { NOT_FOUND_ART } from "@/components/site/error-art"
 import { formatDate, getPublishedPosts, type PostSummary } from "@/lib/content"
 
 export const metadata: Metadata = { title: "Page not found", robots: { index: false } }
@@ -21,7 +20,7 @@ export default async function NotFound() {
       code="Error 404"
       title={<>This link came<br className="hidden sm:inline" /> unplugged</>}
       lead="The page may have moved, or the address has a typo. Here are good places to pick up from."
-      art={NOT_FOUND_ART}
+      art="not-found"
       actions={<><PageLink href="/">Go home</PageLink><PageLink href="/blog">Read the writing</PageLink></>}
     >
       {posts.length > 0 && (

@@ -2,7 +2,6 @@
 
 import { useEffect } from "react"
 import { ErrorLayout, PageLink } from "@/components/site/error-views"
-import { SERVER_ERROR_ART } from "@/components/site/error-art"
 
 export default function SiteError({ error, reset }: { error: Error & { digest?: string }; reset: () => void }) {
   useEffect(() => {
@@ -14,7 +13,7 @@ export default function SiteError({ error, reset }: { error: Error & { digest?: 
       code="Error 500"
       title={<>The server<br className="hidden sm:inline" /> tripped up</>}
       lead="Something went wrong while loading this page. The error is logged, so I will see it. Try again in a moment, or head back home."
-      art={SERVER_ERROR_ART}
+      art="server-error"
       actions={
         <>
           <button type="button" className="pbtn" onClick={() => reset()}>Try again</button>
