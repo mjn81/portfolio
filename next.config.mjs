@@ -12,7 +12,7 @@ const nextConfig = {
   serverExternalPackages: ['@google-analytics/data', 'sharp'],
   // The site and the CMS each have a root layout, so unmatched URLs need app/global-not-found.tsx.
   experimental: { globalNotFound: true },
-  // The CMS stays out of search results; crawlers may fetch it so they can read this.
+  // The CMS stays out of search results: robots.txt blocks crawling, and this covers bots that fetch it anyway.
   async headers() {
     return [{ source: '/admin/:path*', headers: [{ key: 'X-Robots-Tag', value: 'noindex, nofollow, noarchive' }] }]
   },

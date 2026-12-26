@@ -1,11 +1,11 @@
 import type { Metadata } from "next"
 import { Heading, TimelineList, d, px } from "@/components/site/home-sections"
-import { ACADEMIC, EXPERIENCE, PROFILE, STACK } from "@/data/profile"
+import { ACADEMIC, EXPERIENCE, STACK } from "@/data/profile"
 import { getResumeUrl } from "@/lib/content"
 import { JsonLd } from "@/components/seo/json-ld"
 import { SITE_NAME, aboutJsonLd, alternates } from "@/lib/seo"
 
-const description = `${PROFILE.intro} Where I've worked and studied, and the tools I use.`
+const description = `About ${SITE_NAME}, a software and AI engineer in Tehran: where I've worked and studied, and the tools I use.`
 
 export const metadata: Metadata = {
   title: "About",

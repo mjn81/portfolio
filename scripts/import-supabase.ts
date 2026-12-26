@@ -164,6 +164,8 @@ for (const p of posts) {
 // Projects
 for (const p of projects) {
   const slug = p.slug || String(p.id)
+  // Removed from the portfolio for good; never bring it back.
+  if (slug === 'rtchat-real-time-chat-app') continue
   const image = await file(p.image_url, p.image_alt_text || p.title)
   await upsert(
     'projects',
