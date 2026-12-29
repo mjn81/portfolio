@@ -33,7 +33,7 @@ export interface Role {
 
 export const EXPERIENCE: Role[] = [
   {
-    period: "2020 – now",
+    period: "2023 – now",
     title: "Lead Software Engineer",
     company: "Shaya",
     url: "https://shaya-hrd.com/",
@@ -47,6 +47,17 @@ export const EXPERIENCE: Role[] = [
       "Desktop and Android kiosk clients for proctored exams, with Safe Exam Browser checks and MediaPipe face tracking.",
     ],
     stack: ["Go", "React 19", "Kotlin", "PostgreSQL", "Redis"],
+  },
+  {
+    period: "2020 – 2023",
+    title: "Frontend Developer",
+    company: "Shaya",
+    url: "https://shaya-hrd.com/",
+    place: "Full-time",
+    summary: "Frontend work on the Shaya platform.",
+    short: "Frontend work on the Shaya platform.",
+    highlights: [],
+    stack: ["TypeScript"],
   },
   {
     period: "2024",
