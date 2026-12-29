@@ -77,7 +77,7 @@ export const PROJECT_DETAILS: Record<string, ProjectDetail> = {
     blurb: "A psychometric assessment platform. I'm the sole architect: 45+ modules and about 600 endpoints, using half the resources of the version before it.",
     role: "Lead software engineer, sole architect",
     stack: "Go, React 19, Kotlin, PostgreSQL, Redis",
-    period: "2020 – now",
+    period: "2025 – now",
     builtFor: "Shaya",
     status: "Live",
     outcomes: [
