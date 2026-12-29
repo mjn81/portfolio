@@ -61,7 +61,7 @@ export const EXPERIENCE: Role[] = [
   },
   {
     period: "2024",
-    title: "Backend Developer",
+    title: "Senior Software Engineer",
     company: "Mofid",
     url: "https://mofidapp.com/",
     place: "Full-time",
