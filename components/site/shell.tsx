@@ -293,7 +293,7 @@ export default function SiteShell({ children }: { children: ReactNode }) {
           {children}
           <footer className="flex flex-wrap items-center justify-between gap-3 px-[clamp(20px,7vw,100px)] pb-12 pt-6 text-sm text-[var(--s-muted)]">
             <span>
-              © {year} {PROFILE.name}. Drawn and built in Tehran.
+              © {year} {PROFILE.name}.
             </span>
           </footer>
         </div>

@@ -5,7 +5,6 @@ export const PROFILE = {
   name: "Mohammad Javad Najafi",
   shortName: "mjn",
   role: "software and AI engineer",
-  location: "Tehran, Iran",
   email: "mjnajafiwork@gmail.com",
   github: "https://github.com/mjn81",
   linkedin: "https://www.linkedin.com/in/mohammadjnajafi/",
@@ -38,7 +37,7 @@ export const EXPERIENCE: Role[] = [
     title: "Lead Software Engineer",
     company: "Shaya",
     url: "https://shaya-hrd.com/",
-    place: "Tehran, full-time",
+    place: "Full-time",
     short: "Sole architect of the Shaya platform. Resource use down 51%, p95 latency down 38%.",
     summary:
       "Sole architect and main engineer of Shaya, a psychometric assessment and talent platform, built from scratch.",
@@ -54,7 +53,7 @@ export const EXPERIENCE: Role[] = [
     title: "Backend Developer",
     company: "Mofid",
     url: "https://mofidapp.com/",
-    place: "Tehran, full-time",
+    place: "Full-time",
     summary: "Performance work on a large GraphQL backend and shared platform services.",
     short: "Performance work on a large GraphQL backend. p95 latency down 46%.",
     highlights: [

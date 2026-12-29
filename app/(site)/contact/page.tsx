@@ -3,7 +3,7 @@ import { LetsTalk } from "@/components/site/home-sections"
 import { getResumeUrl } from "@/lib/content"
 import { SITE_NAME, alternates } from "@/lib/seo"
 
-const description = `Write to ${SITE_NAME}, a software and AI engineer in Tehran, about a project, a role or a hard problem.`
+const description = `Write to ${SITE_NAME}, a software and AI engineer, about a project, a role or a hard problem.`
 
 export const metadata: Metadata = {
   title: "Contact",

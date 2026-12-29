@@ -93,12 +93,7 @@ export default function Hero({ resumeUrl, latestPost }: { resumeUrl?: string; la
             <div className="text-[13px] text-muted-foreground">Latest writing</div>
             <div className="mt-1.5 truncate font-medium">{latestPost.title}</div>
           </Link>
-        ) : (
-          <div className="bg-surface px-5 py-6 sm:px-8">
-            <div className="text-[13px] text-muted-foreground">Based in</div>
-            <div className="mt-1.5 font-medium">{PROFILE.location}</div>
-          </div>
-        )}
+        ) : null}
       </div>
     </section>
   )

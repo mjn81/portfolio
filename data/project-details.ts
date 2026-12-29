@@ -37,9 +37,9 @@ export const PROJECT_DETAILS: Record<string, ProjectDetail> = {
     name: "MRUD Chat",
     palette: "mrud",
     order: 3,
-    blurb: "A retrieval assistant for Iran's Ministry of Roads and Urban Development, built with Amirkabir University. About 3,000 questions a day, with a median under 300 ms.",
+    blurb: "A retrieval assistant for a government ministry of roads and urban development, built with Amirkabir University. About 3,000 questions a day, with a median under 300 ms.",
     summary:
-      "A domain-specific RAG assistant for Iran's Ministry of Roads and Urban Development, built with Amirkabir University and running in production.",
+      "A domain-specific RAG assistant for a government ministry of roads and urban development, built with Amirkabir University and running in production.",
     role: "AI and RAG engineer, research to production",
     stack: "Python, FastAPI, LangChain, Next.js, Langfuse",
     period: "2025 – now",

@@ -41,7 +41,6 @@ export function personJsonLd() {
     image: absolute(OG_IMAGE),
     jobTitle: "Software and AI Engineer",
     description: PROFILE.intro,
-    address: { "@type": "PostalAddress", addressLocality: "Tehran", addressCountry: "IR" },
     sameAs: [PROFILE.github, PROFILE.linkedin],
     worksFor: current ? { "@type": "Organization", name: current.company, url: current.url } : undefined,
     alumniOf: [masters, bachelors]

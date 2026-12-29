@@ -5,7 +5,7 @@ import { getResumeUrl } from "@/lib/content"
 import { JsonLd } from "@/components/seo/json-ld"
 import { SITE_NAME, aboutJsonLd, alternates } from "@/lib/seo"
 
-const description = `About ${SITE_NAME}, a software and AI engineer in Tehran: where I've worked and studied, and the tools I use.`
+const description = `About ${SITE_NAME}, a software and AI engineer: where I've worked and studied, and the tools I use.`
 
 export const metadata: Metadata = {
   title: "About",
@@ -25,7 +25,7 @@ export default async function AboutPage() {
         <Heading as="h1" className="rev">About me</Heading>
         <div className="site-rule rev mt-7" style={d(60)} />
         <p className="slab rev mt-8 max-w-[780px] text-[clamp(20px,2vw,25px)] leading-[1.6]" style={d(120)}>
-          I&apos;m a software and AI engineer in Tehran. Go and Node.js backends, React frontends, native Android and desktop apps, and the AI that runs inside them. Six years in production.
+          I&apos;m a software and AI engineer. Go and Node.js backends, React frontends, native Android and desktop apps, and the AI that runs inside them. Six years in production.
         </p>
         {resumeUrl ? (
           <div className="rev mt-10" style={d(160)}>
