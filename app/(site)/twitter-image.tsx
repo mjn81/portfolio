@@ -5,5 +5,5 @@ export const size = OG_SIZE
 export const contentType = "image/png"
 
 export default function Image() {
-  return shareImage({ palette: "home", kicker: "Software and AI engineer", title: "Mohammad Javad Najafi", line: "Servers, retrieval systems and the apps on top of them." })
+  return shareImage({ palette: "home", kicker: "Software and AI engineer", title: "Mohammad Javad Najafi", line: "Backend systems, AI features and the apps that use them." })
 }

@@ -8,7 +8,7 @@ export const PROFILE = {
   email: "mjnajafiwork@gmail.com",
   github: "https://github.com/mjn81",
   linkedin: "https://www.linkedin.com/in/mohammadjnajafi/",
-  headline: "I build software that thinks, and systems that stay up.",
+  headline: "Software and AI engineer",
   intro:
     "Software and AI engineer. Go and Node.js backends, React frontends, native Android and desktop apps, and the AI that runs inside them. Six years in production.",
 } as const

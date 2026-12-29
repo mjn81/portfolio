@@ -40,7 +40,7 @@ export function Hero() {
           </span>
         </h1>
         <p className="slab halo-sm rev mt-7 max-w-[470px] text-[clamp(19px,1.7vw,23px)] leading-[1.6]" style={d(480)}>
-          I&apos;m a <b>software and AI engineer</b>. I build servers, retrieval systems and the apps on top of them.
+          I&apos;m a <b>software and AI engineer</b>. I build backend systems, AI features and the apps that use them.
         </p>
       </div>
       <div className="relative z-[1] mx-auto mt-6 w-[min(86vw,440px)] lg:absolute lg:left-[47%] lg:top-[20px] lg:mt-0 lg:w-[min(580px,42vw)]">
